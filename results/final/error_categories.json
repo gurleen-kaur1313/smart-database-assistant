@@ -1,0 +1,59 @@
+[
+  {
+    "run": "test__ecommerce15__final__gemini-3.5-flash-lite__r1",
+    "n": 81,
+    "categories": {
+      "correct": 58,
+      "extra_columns": 17,
+      "wrong_values": 2,
+      "wrong_tables": 3,
+      "retrieval_miss": 1
+    }
+  },
+  {
+    "run": "test__ecommerce15__full__gemini-3.5-flash-lite__r1",
+    "n": 81,
+    "categories": {
+      "correct": 59,
+      "extra_columns": 14,
+      "wrong_values": 3,
+      "wrong_tables": 4,
+      "wrong_rows": 1
+    }
+  },
+  {
+    "run": "test__ecommerce15__m3__gemini-3.5-flash-lite__r1",
+    "n": 81,
+    "categories": {
+      "correct": 55,
+      "extra_columns": 15,
+      "wrong_values": 6,
+      "wrong_tables": 3,
+      "retrieval_miss": 2
+    }
+  },
+  {
+    "run": "test__ecommerce15__topk__gemini-3.5-flash-lite__r1",
+    "n": 81,
+    "categories": {
+      "correct": 58,
+      "extra_columns": 12,
+      "wrong_values": 2,
+      "wrong_tables": 2,
+      "retrieval_miss": 3,
+      "refused": 4
+    }
+  },
+  {
+    "run": "test__enterprise235__final__gemini-3.5-flash-lite__r1",
+    "n": 81,
+    "categories": {
+      "correct": 60,
+      "extra_columns": 13,
+      "wrong_values": 1,
+      "overlap_table": 2,
+      "wrong_tables": 4,
+      "retrieval_miss": 1
+    }
+  }
+]

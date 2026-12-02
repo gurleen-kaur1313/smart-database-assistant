@@ -2,8 +2,10 @@
 
 Why this file exists (Milestone 3 feedback): the 63 questions in gold_ecommerce.py were used to tune
 the glossary, k, the value lists and the prompt, so they are now the DEVELOPMENT set. These questions
-were written after the method was frozen, were never used to change it, and must not be used to
-change it: any method change after the first test run is reported as a separate, post-hoc result.
+were written by an AI assistant (Claude), which also wrote the v2 prompt and knew the method. They were
+written after prompt v2 but BEFORE the final retrieval configuration was chosen (that choice used dev
+questions only) and before any LLM run on them. They must not be used to change the method: any change
+after the first test run is reported as a separate, post-hoc result.
 
 Authoring rules (same conventions as the dev set, plus):
 - written from business needs, not from the retrieval or prompt behaviour; no column names;

@@ -1,0 +1,82 @@
+id,tier,question,gold_sql,pred_sql,status,auto_category,label_annotator_1,label_annotator_2,notes
+TE11,easy,How many coupon codes give a discount of at least 20 percent?,SELECT COUNT(*) FROM coupons WHERE discount_pct >= 20,"SELECT count(*) AS coupon_count
+FROM coupons
+WHERE discount_pct >= 0.20",answered,wrong_values,,,
+TM08,medium,How many orders did each fulfilment centre ship in 2025?,"SELECT w.name, COUNT(DISTINCT s.order_id) FROM shipments s JOIN warehouses w ON w.warehouse_id = s.warehouse_id WHERE s.shipped_at >= DATE '2025-01-01' AND s.shipped_at < DATE '2026-01-01' GROUP BY w.warehouse_id, w.name","SELECT 
+  w.warehouse_id,
+  w.name AS warehouse_name,
+  COUNT(s.order_id) AS orders_shipped
+FROM warehouses w
+JOIN shipments s ON w.warehouse_id = s.warehouse_id
+JOIN orders o ON s.order_id = o.order_id
+WHERE o.order_date >= '2025-01-01' 
+  AND o.order_date < '2026-01-01'
+GROUP BY w.warehouse_id, w.name
+ORDER BY orders_shipped DESC, w.name;",answered,wrong_tables,,,
+TH01,hard,How much have we refunded for returned items in each product category?,"SELECT c.name, SUM(r.refund_amount) FROM returns r JOIN order_items oi ON oi.order_item_id = r.order_item_id JOIN products p ON p.product_id = oi.product_id JOIN categories c ON c.category_id = p.category_id GROUP BY c.category_id, c.name","SELECT 
+  c.name AS category_name,
+  COALESCE(SUM(r.refund_amount), 0) AS total_refunded
+FROM categories c
+LEFT JOIN products p ON c.category_id = p.category_id
+LEFT JOIN order_items oi ON p.product_id = oi.product_id
+LEFT JOIN returns r ON oi.order_item_id = r.order_item_id
+GROUP BY c.category_id, c.name
+ORDER BY total_refunded DESC;",answered,wrong_rows,,,
+TH02,hard,How much did each of our 5 biggest-spending New York customers spend in 2025?,SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) AS spent FROM orders o JOIN order_items oi ON oi.order_id = o.order_id JOIN customers c ON c.customer_id = o.customer_id WHERE c.state = 'New York' AND o.status <> 'cancelled' AND o.order_date >= DATE '2025-01-01' AND o.order_date < DATE '2026-01-01' GROUP BY c.customer_id ORDER BY spent DESC LIMIT 5,"SELECT 
+    c.customer_id,
+    c.first_name,
+    c.last_name,
+    c.email,
+    SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) AS total_spent
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+JOIN order_items oi ON o.order_id = oi.order_id
+WHERE c.city = 'New York'
+  AND o.order_date >= '2025-01-01'
+  AND o.order_date < '2026-01-01'
+  AND o.status <> 'cancelled'
+GROUP BY c.customer_id, c.first_name, c.last_name, c.email
+ORDER BY total_spent DESC
+LIMIT 5;",answered,wrong_values,,,
+TH09,hard,How many customers ordered in 2024 but did not order at all in 2025?,SELECT COUNT(DISTINCT o.customer_id) FROM orders o WHERE o.order_date >= DATE '2024-01-01' AND o.order_date < DATE '2025-01-01' AND NOT EXISTS (SELECT 1 FROM orders o2 WHERE o2.customer_id = o.customer_id AND o2.order_date >= DATE '2025-01-01' AND o2.order_date < DATE '2026-01-01'),"SELECT count(DISTINCT customer_id) AS customer_count
+FROM orders
+WHERE order_date >= '2024-01-01'
+  AND order_date < '2025-01-01'
+  AND status <> 'cancelled'
+  AND customer_id NOT IN (
+    SELECT customer_id
+    FROM orders
+    WHERE order_date >= '2025-01-01'
+      AND order_date < '2026-01-01'
+      AND status <> 'cancelled'
+  )",answered,wrong_values,,,
+TH10,hard,What is the average delivery time in days for shipments of orders that contained a laptop?,SELECT AVG(s.delivered_at - s.shipped_at) FROM shipments s WHERE s.delivered_at IS NOT NULL AND EXISTS (SELECT 1 FROM order_items oi JOIN products p ON p.product_id = oi.product_id JOIN categories c ON c.category_id = p.category_id WHERE oi.order_id = s.order_id AND c.name = 'Laptops'),"SELECT AVG(s.delivered_at - s.shipped_at) AS avg_delivery_time_days
+FROM shipments s
+JOIN orders o ON s.order_id = o.order_id
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN products p ON oi.product_id = p.product_id
+JOIN categories c ON p.category_id = c.category_id
+WHERE (c.name = 'Laptops' OR c.parent_category_id IN (
+    SELECT category_id FROM categories WHERE name = 'Laptops'
+))
+  AND s.delivered_at IS NOT NULL
+  AND s.shipped_at IS NOT NULL;",answered,wrong_tables,,,
+TH17,hard,"For orders containing Furniture products, what is the average delivery time in days for each carrier?","SELECT s.carrier, AVG(s.delivered_at - s.shipped_at) FROM shipments s WHERE s.delivered_at IS NOT NULL AND EXISTS (SELECT 1 FROM order_items oi JOIN products p ON p.product_id = oi.product_id JOIN categories c ON c.category_id = p.category_id WHERE oi.order_id = s.order_id AND c.name = 'Furniture') GROUP BY s.carrier","SELECT 
+    s.carrier,
+    AVG(s.delivered_at - s.shipped_at) AS avg_delivery_days
+FROM shipments s
+JOIN orders o ON s.order_id = o.order_id
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN products p ON oi.product_id = p.product_id
+JOIN categories c ON p.category_id = c.category_id
+WHERE (c.name = 'Furniture' OR c.parent_category_id IN (
+    SELECT category_id FROM categories WHERE name = 'Furniture'
+))
+  AND s.delivered_at IS NOT NULL
+  AND s.shipped_at IS NOT NULL
+GROUP BY s.carrier;",answered,wrong_tables,,,
+TF05a,followup_turn1,How many items were returned in 2025?,SELECT COUNT(*) FROM returns WHERE returned_at >= DATE '2025-01-01' AND returned_at < DATE '2026-01-01',"SELECT SUM(oi.quantity) AS items_returned_count
+FROM returns r
+JOIN order_items oi ON r.order_item_id = oi.order_item_id
+JOIN orders o ON oi.order_id = o.order_id
+WHERE o.order_date >= '2025-01-01' AND o.order_date < '2026-01-01'",answered,wrong_tables,,,

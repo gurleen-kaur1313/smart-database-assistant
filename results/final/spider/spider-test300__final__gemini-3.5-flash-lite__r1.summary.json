@@ -1,0 +1,67 @@
+{
+  "run": "spider-test300__final__gemini-3.5-flash-lite__r1",
+  "split": "test",
+  "config": "final",
+  "model": "gemini-3.5-flash-lite",
+  "repeat": 1,
+  "databases": 40,
+  "sample_seed": 0,
+  "metrics": {
+    "overall": {
+      "n": 300,
+      "official_ex": 0.87,
+      "relaxed_ex": 0.86,
+      "valid_sql_rate": 0.9933333333333333,
+      "join_recall_first_context": 1.0,
+      "avg_input_tokens": 768.4233333333333,
+      "llm_calls_per_question": 1.0166666666666666,
+      "avg_latency_ms": 4589.989644173959
+    },
+    "easy": {
+      "n": 65,
+      "official_ex": 0.9384615384615385,
+      "relaxed_ex": 0.9230769230769231,
+      "valid_sql_rate": 1.0,
+      "join_recall_first_context": 1.0,
+      "avg_input_tokens": 786.7538461538461,
+      "llm_calls_per_question": 1.0,
+      "avg_latency_ms": 6204.0651795042395
+    },
+    "medium": {
+      "n": 120,
+      "official_ex": 0.9083333333333333,
+      "relaxed_ex": 0.8833333333333333,
+      "valid_sql_rate": 1.0,
+      "join_recall_first_context": 1.0,
+      "avg_input_tokens": 738.5666666666667,
+      "llm_calls_per_question": 1.0,
+      "avg_latency_ms": 4191.846093092075
+    },
+    "hard": {
+      "n": 65,
+      "official_ex": 0.8461538461538461,
+      "relaxed_ex": 0.8153846153846154,
+      "valid_sql_rate": 0.9692307692307692,
+      "join_recall_first_context": 1.0,
+      "avg_input_tokens": 803.3846153846154,
+      "llm_calls_per_question": 1.0615384615384615,
+      "avg_latency_ms": 3312.484840948421
+    },
+    "extra": {
+      "n": 50,
+      "official_ex": 0.72,
+      "relaxed_ex": 0.78,
+      "valid_sql_rate": 1.0,
+      "join_recall_first_context": 1.0,
+      "avg_input_tokens": 770.8,
+      "llm_calls_per_question": 1.02,
+      "avg_latency_ms": 5107.992215034319
+    }
+  },
+  "official_report": "spider-test300__final__gemini-3.5-flash-lite__r1.official.txt",
+  "official_script": {
+    "execution_all": 0.87,
+    "exact_match_all": 0.667,
+    "note": "script rewrites \"value\" -> \"1\" in predictions"
+  }
+}

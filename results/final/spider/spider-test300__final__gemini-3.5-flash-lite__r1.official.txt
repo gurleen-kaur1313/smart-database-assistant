@@ -1,0 +1,341 @@
+hard pred: SELECT Country FROM player WHERE Earnings > 1400000 OR Earnings < 1100000
+hard gold: SELECT Country FROM player WHERE Earnings  >  1400000 INTERSECT SELECT Country FROM player WHERE Earnings  <  1100000
+
+extra pred: SELECT T1.customer_id, T1.customer_first_name, T1.customer_last_name  FROM Customers AS T1  JOIN Orders AS T2 ON T1.customer_id = T2.customer_id  JOIN Order_Items AS T3 ON T2.order_id = T3.order_id  GROUP BY T1.customer_id, T1.customer_first_name, T1.customer_last_name  HAVING COUNT(DISTINCT T2.order_id) > 2 AND COUNT(T3.order_item_id) >= 3
+extra gold: SELECT T1.customer_id ,  T1.customer_first_name ,  T1.customer_last_name FROM Customers AS T1 JOIN Orders AS T2 ON T1.customer_id  =  T2.customer_id GROUP BY T1.customer_id HAVING count(*)  >  2 INTERSECT SELECT T1.customer_id ,  T1.customer_first_name ,  T1.customer_last_name FROM Customers AS T1 JOIN Orders AS T2 ON T1.customer_id  =  T2.customer_id JOIN Order_items AS T3 ON T2.order_id  =  T3.order_id GROUP BY T1.customer_id HAVING count(*)  >= 3
+
+hard pred: SELECT DISTINCT T1.product_name, T1.product_color FROM Products AS T1 JOIN Order_Items AS T2 ON T1.product_id = T2.product_id JOIN Shipment_Items AS T3 ON T2.order_item_id = T3.order_item_id
+hard gold: SELECT T1.product_name ,  T1.product_color FROM Products AS T1 JOIN Order_items AS T2 ON T1.product_id  =  T2.product_id JOIN Shipment_Items AS T3 ON T2.order_item_id  =  T3.order_item_id JOIN Shipments AS T4 ON T3.shipment_id  =  T4.shipment_id
+
+hard pred: SELECT
+hard gold: select t1.order_id ,  t1.date_order_placed ,  sum(t3.product_price) from orders as t1 join order_items as t2 on t1.order_id  =  t2.order_id join products as t3 on t2.product_id  =  t3.product_id group by t1.order_id
+
+medium pred: SELECT T1.invoice_date, T1.invoice_number FROM Invoices AS T1 JOIN Shipments AS T2 ON T1.invoice_number  =  T2.invoice_number GROUP BY T1.invoice_number, T1.invoice_date HAVING COUNT(T2.shipment_id)  >=  2
+medium gold: SELECT T1.invoice_date ,  T1.invoice_number FROM Invoices AS T1 JOIN Shipments AS T2 ON T1.invoice_number  =  T2.invoice_number GROUP BY T1.invoice_number HAVING count(*)  >=  2
+
+medium pred: SELECT T1.First_Name, T2.Date_of_Answer FROM Students AS T1 INNER JOIN Student_Answers AS T2 ON T1.Student_ID = T2.Student_ID
+medium gold: SELECT T2.First_Name ,  T1.Date_of_Answer FROM Student_Answers AS T1 JOIN Students AS T2 ON T1.Student_ID  =  T2.Student_ID
+
+extra pred: SELECT T1.customer_id, T1.customer_name, T1.customer_phone, T1.customer_email FROM Customers AS T1 JOIN Customer_Orders AS T2 ON T1.customer_id = T2.customer_id GROUP BY T1.customer_id, T1.customer_name, T1.customer_phone, T1.customer_email ORDER BY COUNT(T2.order_id) DESC LIMIT 1;
+extra gold: SELECT T1.customer_id ,  T2.customer_name ,  T2.customer_phone ,  T2.customer_email FROM Customer_orders AS T1 JOIN Customers AS T2 ON T1.customer_id  =  T2.customer_id GROUP BY T1.customer_id ORDER BY count(*) DESC LIMIT 1
+
+medium pred: SELECT T1.Address, T2.Name FROM building AS T1 JOIN region AS T2 ON T1.Region_ID = T2.Region_ID
+medium gold: SELECT T1.Address ,  T2.Capital FROM building AS T1 JOIN region AS T2 ON T1.Region_ID  =  T2.Region_ID
+
+medium pred: SELECT T1.Service_Details FROM Services AS T1 JOIN Customer_Interactions AS T2 ON T1.Service_ID  =  T2.Service_ID GROUP BY T1.Service_ID HAVING count(*)  >  3
+medium gold: select t1.service_details from services as t1 join customers_and_services as t2 on t1.service_id  =  t2.service_id group by t1.service_details having count(*)  >  3
+
+extra pred: SELECT T1.Customer_Details  FROM Customers AS T1  JOIN Customers_and_Services AS T2 ON T1.Customer_ID = T2.Customer_ID  GROUP BY T1.Customer_ID, T1.Customer_Details  ORDER BY COUNT(T2.Service_ID) DESC  LIMIT 1;
+extra gold: select t1.customer_details from customers as t1 join customers_and_services as t2 on t1.customer_id  =  t2.customer_id group by t1.customer_details order by count(*) desc limit 1
+
+extra pred: SELECT DISTINCT T1.Customer_Details FROM Customers AS T1 JOIN Customers_and_Services AS T2 ON T1.Customer_ID = T2.Customer_ID WHERE T2.Service_ID = (     SELECT Service_ID     FROM Customers_and_Services     GROUP BY Service_ID     ORDER BY COUNT(*) ASC     LIMIT 1 )
+extra gold: select distinct t1.customer_details from customers as t1 join customers_and_services as t2 on t1.customer_id  =  t2.customer_id where t2.service_id  =  (select service_id from services group by service_id order by count(*) asc limit 1)
+
+extra pred: SELECT DISTINCT T1.Service_Details  FROM Services AS T1 JOIN Customers_and_Services AS T2 ON T1.Service_ID = T2.Service_ID JOIN Customers AS T3 ON T2.Customer_ID = T3.Customer_ID WHERE T3.Customer_Details = 'Hardy Kutch' UNION SELECT DISTINCT T1.Service_Details  FROM Services AS T1 JOIN Customer_Interactions AS T4 ON T1.Service_ID = T4.Service_ID WHERE T4.Services_and_Channels_Details = 'good'
+extra gold: SELECT DISTINCT t3.service_details FROM customers AS t1 JOIN customers_and_services AS t2 ON t1.customer_id  =  t2.customer_id JOIN services AS t3 ON t2.service_id  =  t3.service_id JOIN customer_interactions AS t4 ON t3.service_id  =  t4.service_id WHERE t1.customer_details  =  "Hardy Kutch" OR t4.services_and_channels_details  =  "good"
+
+hard pred: SELECT bio_data FROM Students WHERE student_id NOT IN (SELECT student_id FROM Detention) AND student_id NOT IN (SELECT student_id FROM Student_Loans)
+hard gold: select bio_data from students where student_id not in (select t1.student_id from students as t1 join detention as t2 on t1.student_id  =  t2.student_id union select t1.student_id from students as t1 join student_loans as t2 on t1.student_id  =  t2.student_id)
+
+extra pred: SELECT T1.teacher_details, T1.teacher_id FROM Teachers AS T1 JOIN Classes AS T2 ON T1.teacher_id = T2.teacher_id GROUP BY T1.teacher_id, T1.teacher_details ORDER BY count(*) DESC LIMIT 1
+extra gold: SELECT T1.teacher_details ,  T1.teacher_id FROM Teachers AS T1 JOIN Classes AS T2 ON T1.teacher_id  =  T2.teacher_id GROUP BY T1.teacher_id ORDER BY count(*) DESC LIMIT 1
+
+medium pred: SELECT T1.achievement_details, T2.achievement_type_description FROM Achievements AS T1 INNER JOIN Ref_Achievement_Type AS T2 ON T1.achievement_type_code = T2.achievement_type_code
+medium gold: SELECT T1.achievement_details ,  T2.achievement_type_description FROM Achievements AS T1 JOIN Ref_Achievement_Type AS T2 ON T1.achievement_type_code  =  T2.achievement_type_code
+
+extra pred: SELECT T1.detention_type_code, T2.detention_type_description FROM Detention AS T1 JOIN Ref_Detention_Type AS T2 ON T1.detention_type_code = T2.detention_type_code GROUP BY T1.detention_type_code, T2.detention_type_description ORDER BY COUNT(*) ASC LIMIT 1
+extra gold: SELECT T1.detention_type_code ,  T2.detention_type_description FROM Detention AS T1 JOIN Ref_Detention_Type AS T2 ON T1.detention_type_code  =  T2.detention_type_code GROUP BY T1.detention_type_code ORDER BY count(*) ASC LIMIT 1
+
+medium pred: SELECT MIN(date_of_loan) FROM Student_Loans
+medium gold: SELECT date_of_loan FROM Student_Loans ORDER BY date_of_loan ASC LIMIT 1
+
+medium pred: SELECT T1.student_id, T1.bio_data, COUNT(T2.class_id)  FROM Students AS T1  LEFT JOIN Classes AS T2 ON T1.student_id = T2.student_id  GROUP BY T1.student_id, T1.bio_data
+medium gold: SELECT T1.student_id ,  T1.bio_data ,  count(*) FROM Students AS T1 JOIN Classes AS T2 ON T1.student_id  =  T2.student_id GROUP BY T1.student_id
+
+medium pred: SELECT T1.IdOrder, T2.Name FROM Orders AS T1 INNER JOIN Client AS T2 ON T1.IdClient = T2.IdClient
+medium gold: SELECT T1.idOrder ,  T2.name FROM Orders AS T1 JOIN Client AS T2 ON T1.idClient  =  T2.idClient
+
+medium pred: SELECT T1.Name, COUNT(T2.ISBN) FROM Author AS T1 JOIN Author_Book AS T2 ON T1.idAuthor = T2.Author GROUP BY T1.idAuthor, T1.Name
+medium gold: SELECT T1.name ,  count(*) FROM Author AS T1 JOIN Author_Book AS T2 ON T1.idAuthor  =  T2.Author GROUP BY T1.idAuthor
+
+hard pred: SELECT T1.Name, SUM(T3.amount) FROM Client AS T1 INNER JOIN Orders AS T2 ON T1.IdClient = T2.IdClient INNER JOIN Books_Order AS T3 ON T2.IdOrder = T3.IdOrder GROUP BY T1.IdClient, T1.Name
+hard gold: SELECT T2.name ,  sum(T3.amount) FROM Orders AS T1 JOIN Client AS T2 ON T1.idClient  =  T2.idClient JOIN Books_Order AS T3 ON T3.idOrder  =  T1.idOrder GROUP BY T1.idClient
+
+medium pred: SELECT Title FROM Book WHERE SalePrice = (SELECT MIN(SalePrice) FROM Book);
+medium gold: select title from book order by saleprice asc limit 1
+
+medium pred: SELECT Parent_Document_Object_ID, COUNT(*)  FROM Document_Objects  WHERE Parent_Document_Object_ID IS NOT NULL  GROUP BY Parent_Document_Object_ID
+medium gold: SELECT T2.Document_Object_ID ,  count(*) FROM Document_Objects AS T1 JOIN Document_Objects AS T2 ON T1.Parent_Document_Object_ID = T2.Document_Object_ID GROUP BY T2.Document_Object_ID;
+
+medium pred: SELECT T1.Document_Object_ID, COUNT(T1.Related_Document_Object_ID) FROM Document_Subset_Members AS T1 GROUP BY T1.Document_Object_ID HAVING COUNT(T1.Related_Document_Object_ID) BETWEEN 2 AND 4
+medium gold: select document_object_id , count(*) from document_subset_members group by document_object_id having count(*) between 2 and 4;
+
+medium pred: SELECT count(T1.Collection_ID), T1.Document_Object_ID FROM Documents_in_Collections AS T1 GROUP BY T1.Document_Object_ID
+medium gold: SELECT count(*) ,  T2.Document_Object_ID FROM Collections AS T1 JOIN Documents_in_Collections AS T2 ON T1.Collection_ID = T2.Collection_ID GROUP BY T2.Document_Object_ID
+
+extra pred: SELECT T1.Collection_Name, T1.Collection_ID, COUNT(T2.Document_Object_ID) FROM Collections AS T1 JOIN Documents_in_Collections AS T2 ON T1.Collection_ID = T2.Collection_ID WHERE T1.Collection_Name = 'Best' GROUP BY T1.Collection_ID, T1.Collection_Name ORDER BY COUNT(T2.Document_Object_ID) DESC LIMIT 1
+extra gold: SELECT T1.Collection_Name ,  T1.Collection_ID ,  count(*) FROM Collections AS T1 JOIN Documents_in_Collections AS T2 ON T1.Collection_ID = T2.Collection_ID WHERE T1.Collection_Name = "Best" GROUP BY T1.Collection_ID ORDER BY count(*) DESC LIMIT 1;
+
+extra pred: SELECT T1.id, T1.name FROM songs AS T1 JOIN performance_score AS T2 ON T1.id = T2.songs_id GROUP BY T1.id, T1.name ORDER BY count(T2.participant_id) DESC LIMIT 1
+extra gold: SELECT T1.id ,  T1.name FROM songs AS T1 JOIN performance_score AS T2 ON T1.id  =  T2.songs_id GROUP BY T1.id ORDER BY count(*) DESC LIMIT 1
+
+hard pred: SELECT T1.original_artist FROM songs AS T1 INNER JOIN performance_score AS T2 ON T1.id = T2.songs_id WHERE T2.rhythm_tempo > 5 ORDER BY T2.voice_sound_quality DESC
+hard gold: select t2.original_artist from performance_score as t1 join songs as t2 on t2.id  =  t1.songs_id where t1.rhythm_tempo  >  5 order by t1.voice_sound_quality desc
+
+medium pred: SELECT country, COUNT(city_code) FROM City GROUP BY country
+medium gold: select country ,  count(*) from city group by country
+
+extra pred: SELECT T1.city_name FROM City AS T1 JOIN Direct_distance AS T2 ON T1.city_code = T2.city2_code WHERE T2.city1_code = 'BOS' ORDER BY T2.distance DESC LIMIT 1
+extra gold: SELECT T3.city_name FROM Direct_distance AS T1 JOIN City AS T2 ON T1.city1_code  =  T2.city_code JOIN City AS T3 ON T1.city2_code  =  T3.city_code WHERE T2.city_name  =  "Boston" ORDER BY distance DESC LIMIT 1
+
+hard pred: SELECT sid FROM Sailors WHERE age <> (SELECT MIN(age) FROM Sailors)
+hard gold: SELECT DISTINCT sid FROM Sailors WHERE age  >  (SELECT min(age) FROM Sailors);
+
+hard pred: SELECT sid FROM Sailors WHERE sid NOT IN (SELECT sid FROM Reserves)
+hard gold: SELECT sid FROM Sailors EXCEPT SELECT T1.sid FROM Sailors AS T1 JOIN Reserves AS T2 ON T1.sid  =  T2.sid
+
+medium pred: SELECT DISTINCT Sailors.name, Sailors.sid FROM Sailors JOIN Reserves ON Sailors.sid = Reserves.sid WHERE Sailors.rating >= 3
+medium gold: SELECT DISTINCT T1.name ,  T1.sid FROM Sailors AS T1 JOIN Reserves AS T2 ON T1.sid  =  T2.sid WHERE  T1.rating  >  2
+
+medium pred: SELECT bid, COUNT(*)  FROM Reserves  WHERE bid > 50  GROUP BY bid
+medium gold: SELECT bid ,  count(*) FROM Reserves GROUP BY bid HAVING bid  >  50
+
+extra pred: SELECT count(T1.paper_id) FROM Paper AS T1 INNER JOIN Author_list AS T2 ON T1.paper_id = T2.paper_id INNER JOIN Affiliation AS T3 ON T2.affiliation_id = T3.affiliation_id WHERE T3.name = 'Columbia University' AND T1.year = 2009
+extra gold: SELECT count(DISTINCT T1.paper_id) FROM Paper AS T1 JOIN Author_list AS T2 ON T1.paper_id  =  T2.paper_id JOIN Affiliation AS T3 ON T2.affiliation_id  =  T3.affiliation_id WHERE T3.name LIKE "Columbia University" AND T1.year  =  2009
+
+medium pred: SELECT DISTINCT venue FROM Paper ORDER BY year
+medium gold: SELECT DISTINCT venue ,  YEAR FROM paper ORDER BY YEAR
+
+hard pred: SELECT T1.title, T1.paper_id FROM Paper AS T1 INNER JOIN Author_list AS T2 ON T1.paper_id = T2.paper_id INNER JOIN Affiliation AS T3 ON T2.affiliation_id = T3.affiliation_id WHERE T3.name = 'Harvard University'
+hard gold: SELECT DISTINCT T1.title ,  T1.paper_id FROM Paper AS T1 JOIN Author_list AS T2 ON T1.paper_id  =  T2.paper_id JOIN Affiliation AS T3 ON T2.affiliation_id  =  T3.affiliation_id WHERE T3.name  =  "Harvard University"
+
+extra pred: SELECT T1.title, T1.paper_id FROM Paper AS T1 INNER JOIN Author_list AS T2 ON T1.paper_id = T2.paper_id INNER JOIN Author AS T3 ON T2.author_id = T3.author_id WHERE T3.name = 'Mckeown' AND T1.paper_id NOT IN (SELECT T4.paper_id FROM Author_list AS T4 INNER JOIN Author AS T5 ON T4.author_id = T5.author_id WHERE T5.name = 'Rambow')
+extra gold: SELECT T1.title ,  T1.paper_id FROM Paper AS T1 JOIN Author_list AS T2 ON T1.paper_id  =  T2.paper_id JOIN Author AS T3 ON T2.author_id  =  T3.author_id WHERE T3.name LIKE "%Mckeown%" EXCEPT SELECT T1.title ,  T1.paper_id FROM Paper AS T1 JOIN Author_list AS T2 ON T1.paper_id  =  T2.paper_id JOIN Author AS T3 ON T2.author_id  =  T3.author_id WHERE T3.name LIKE "%Rambow%"
+
+extra pred: SELECT T1.title, T1.paper_id FROM Paper AS T1 JOIN Author_list AS T2 ON T1.paper_id = T2.paper_id JOIN Author AS T3 ON T2.author_id = T3.author_id WHERE T3.name = 'Mckeown, Kathleen' OR T3.name = 'Rambow, Owen'
+extra gold: SELECT DISTINCT T1.title ,  T1.paper_id FROM Paper AS T1 JOIN Author_list AS T2 ON T1.paper_id  =  T2.paper_id JOIN Author AS T3 ON T2.author_id  =  T3.author_id WHERE  T3.name LIKE "%Mckeown ,  Kathleen%" OR T3.name LIKE "%Rambow ,  Owen%"
+
+extra pred: SELECT T1.title FROM Paper AS T1 JOIN Citation AS T2 ON T1.paper_id  =  T2.paper_id GROUP BY T2.paper_id ORDER BY count(T2.cited_paper_id) DESC LIMIT 1
+extra gold: SELECT T2.title FROM Citation AS T1 JOIN Paper AS T2 ON T2.paper_id  =  T1.paper_id GROUP BY T1.paper_id ORDER BY count(*) DESC LIMIT 1
+
+hard pred: SELECT T1.title, COUNT(*) FROM Paper AS T1 INNER JOIN Citation AS T2 ON T1.paper_id = T2.cited_paper_id GROUP BY T2.cited_paper_id ORDER BY COUNT(*) DESC LIMIT 10
+hard gold: SELECT paper_id ,  count(*) FROM Citation GROUP BY cited_paper_id ORDER BY count(*) DESC LIMIT 10
+
+extra pred: SELECT T1.name FROM Author AS T1 JOIN Author_list AS T2 ON T1.author_id = T2.author_id JOIN Paper AS T3 ON T2.paper_id = T3.paper_id WHERE T3.year = 2009 GROUP BY T1.author_id, T1.name ORDER BY count(T3.paper_id) DESC LIMIT 1
+extra gold: SELECT T3.name FROM Paper AS T1 JOIN Author_list AS T2 ON T1.paper_id  =  T2.paper_id JOIN Author AS T3 ON T3.author_id  =  T2.author_id WHERE T1.year  =  2009 GROUP BY T2.author_id ORDER BY count(*) DESC LIMIT 1
+
+hard pred: SELECT T1.Institution_Name, COUNT(T2.staff_ID) FROM institution AS T1 LEFT JOIN staff AS T2 ON T1.Institution_ID = T2.Institution_ID WHERE T1.Founded > 1800 GROUP BY T1.Institution_ID, T1.Institution_Name
+hard gold: SELECT T1.institution_name ,  count(*) FROM institution AS T1 JOIN staff AS T2 ON T1.institution_id  =  T2.institution_id WHERE T1.founded  >  1800 GROUP BY T2.institution_id
+
+hard pred: SELECT Institution_Name FROM institution WHERE Institution_ID NOT IN (SELECT Institution_ID FROM staff WHERE Institution_ID IS NOT NULL)
+hard gold: SELECT institution_name FROM institution WHERE institution_id NOT IN (SELECT institution_id FROM staff)
+
+easy pred: SELECT count(pilot_name) FROM PilotSkills WHERE age > 40
+easy gold: SELECT count(*) FROM pilotskills WHERE age  >  40
+
+easy pred: SELECT count(pilot_name) FROM PilotSkills WHERE age > 40 OR age < 30
+easy gold: SELECT count(pilot_name) FROM pilotskills ORDER BY age  >  40 OR age  <  30
+
+medium pred: SELECT T1.plane_name, COUNT(T1.pilot_name) FROM PilotSkills AS T1 GROUP BY T1.plane_name HAVING AVG(T1.age) < 35
+medium gold: SELECT count(*) ,  plane_name FROM pilotskills GROUP BY plane_name HAVING avg(age)  <  35
+
+hard pred: SELECT count(pilot_name) FROM PilotSkills WHERE age < (SELECT min(age) FROM PilotSkills WHERE plane_name = 'F-14 Fighter')
+hard gold: SELECT count(*) FROM pilotskills WHERE age  <  (SELECT min(age) FROM pilotskills WHERE plane_name  =  'F-14 Fighter')
+
+medium pred: SELECT T1.width_mm FROM Paintings AS T1 INNER JOIN Artists AS T2 ON T1.painterID = T2.artistID WHERE T2.birthYear < 1850
+medium gold: SELECT T2.width_mm FROM artists AS T1 JOIN paintings AS T2 ON T1.artistID  =  T2.painterID WHERE T1.birthYear  <  1850
+
+medium pred: SELECT T1.birthYear FROM Artists AS T1 JOIN Paintings AS T2 ON T1.artistID = T2.painterID WHERE T2.year = 1884
+medium gold: SELECT T1.birthYear FROM artists AS T1 JOIN paintings AS T2 ON T1.artistID  =  T2.painterID WHERE T2.year  =  1884 AND mediumOn  =  "canvas"
+
+medium pred: SELECT count(DISTINCT location) FROM Paintings WHERE year < 1900
+medium gold: SELECT count(*) ,  LOCATION FROM paintings WHERE YEAR  <  1900 GROUP BY LOCATION
+
+medium pred: SELECT DISTINCT T1.artistID FROM Artists AS T1 JOIN Paintings AS T2 ON T1.artistID = T2.painterID WHERE T2.medium = 'oil' AND T2.location = 'Gallery 240'
+medium gold: SELECT DISTINCT painterID FROM paintings WHERE medium  =  "oil" AND LOCATION  =  "Gallery 240"
+
+hard pred: SELECT DISTINCT T1.paintingID FROM Paintings AS T1 JOIN Paintings AS T2 WHERE T2.location = 'Gallery 240' AND T1.year < T2.year
+hard gold: SELECT paintingID FROM paintings WHERE YEAR  <  (SELECT max(YEAR) FROM paintings WHERE LOCATION  =  "Gallery 240")
+
+extra pred: SELECT year, MAX(height_mm), MAX(width_mm) FROM Paintings GROUP BY year
+extra gold: SELECT max(height_mm) ,  max(width_mm) ,  YEAR FROM paintings GROUP BY YEAR ORDER BY YEAR
+
+extra pred: SELECT    Artists.fname,    Artists.lname,    AVG(Paintings.height_mm),    AVG(Paintings.width_mm)  FROM Paintings  JOIN Artists ON Paintings.painterID = Artists.artistID  GROUP BY Artists.artistID, Artists.fname, Artists.lname  ORDER BY Artists.lname, Artists.fname;
+extra gold: SELECT avg(height_mm) ,  avg(width_mm) ,  painterID FROM paintings GROUP BY painterID ORDER BY title
+
+hard pred: SELECT Driver_Name FROM driver WHERE Driver_ID NOT IN (SELECT Driver_ID FROM race WHERE Driver_ID IS NOT NULL)
+hard gold: SELECT Driver_Name FROM driver WHERE Driver_ID NOT IN (SELECT Driver_ID FROM race)
+
+easy pred: SELECT count(id) FROM languages
+easy gold: SELECT count(*) FROM languages
+
+medium pred: SELECT T1.name FROM languages AS T1 INNER JOIN official_languages AS T2 ON T1.id = T2.language_id GROUP BY T1.id HAVING count(T2.country_id) >= 2
+medium gold: SELECT T2.name FROM official_languages AS T1 JOIN languages AS T2 ON T1.language_id  =  T2.id GROUP BY T2.id HAVING COUNT(*)  >=  2
+
+hard pred: SELECT AVG(T1.overall_score) FROM countries AS T1 INNER JOIN official_languages AS T2 ON T1.id = T2.country_id INNER JOIN languages AS T3 ON T2.language_id = T3.id WHERE T3.name = 'English'
+hard gold: SELECT avg(T1.overall_score) FROM countries AS T1 JOIN official_languages AS T2 ON T1.id  =  T2.country_id JOIN languages AS T3 ON T2.language_id  =  T3.id WHERE T3.name  =  "English"
+
+extra pred: SELECT T1.name FROM languages AS T1 JOIN official_languages AS T2 ON T1.id = T2.language_id GROUP BY T1.name ORDER BY count(T2.country_id) DESC LIMIT 3
+extra gold: SELECT T2.name FROM official_languages AS T1 JOIN languages AS T2 ON T1.language_id  =  T2.id GROUP BY T2.id ORDER BY COUNT(*) DESC LIMIT 3
+
+extra pred: SELECT T1.feature_name, T1.feature_description FROM Features AS T1 JOIN Property_Features AS T2 ON T1.feature_id = T2.feature_id GROUP BY T1.feature_id, T1.feature_name, T1.feature_description ORDER BY count(*) DESC LIMIT 1
+extra gold: SELECT T1.feature_name ,  T1.feature_description FROM Features AS T1 JOIN Property_Features AS T2 ON T1.feature_id  =  T2.feature_id GROUP BY T1.feature_name ORDER BY count(*) DESC LIMIT 1;
+
+medium pred: SELECT count(*) FROM User_Searches AS T1 INNER JOIN Users AS T2 ON T1.user_id = T2.user_id WHERE T2.is_buyer = '1'
+medium gold: SELECT count(*) FROM Users AS T1 JOIN User_Searches AS T2 ON T1.user_id  =  T2.user_id WHERE T1.is_buyer  =  1;
+
+easy pred: SELECT count(*) FROM (SELECT property_id FROM Property_Features GROUP BY property_id HAVING count(*) >= 2)
+easy gold: SELECT count(*) FROM Properties GROUP BY property_id HAVING count(*)  >= 2;
+
+hard pred: SELECT sum(T1.price_max) FROM Properties AS T1 INNER JOIN Users AS T2 ON T1.owner_user_id  =  T2.user_id WHERE T2.user_category_code  =  'Single Mother' OR T2.user_category_code  =  'Student'
+hard gold: SELECT sum(T1.price_max) FROM Properties AS T1 JOIN Users AS T2 ON T1.owner_user_id  =  T2.user_id WHERE T2.user_category_code  =  'Single Mother' OR T2.user_category_code  =  'Student';
+
+medium pred: SELECT T1.first_name, T1.middle_name, T1.last_name FROM Users AS T1 JOIN Properties AS T2 ON T1.user_id = T2.owner_user_id WHERE T1.user_address_id = T2.property_address_id
+medium gold: SELECT first_name ,  middle_name ,  last_name FROM Properties AS T1 JOIN Users AS T2 ON T1.owner_user_id  =  T2.user_id WHERE T1.property_address_id  =  T2.user_address_id;
+
+medium pred: SELECT T1.name, COUNT(T2.bike_id) FROM cyclist AS T1 JOIN cyclists_own_bikes AS T2 ON T1.id = T2.cyclist_id GROUP BY T1.id ORDER BY T1.id
+medium gold: SELECT cyclist_id ,  count(*) FROM cyclists_own_bikes GROUP BY cyclist_id ORDER BY cyclist_id
+
+extra pred: SELECT DISTINCT T1.ReceiptNumber  FROM receipts AS T1 LEFT JOIN items AS T2 ON T1.ReceiptNumber = T2.Receipt LEFT JOIN goods AS T3 ON T2.Item = T3.Id WHERE (T3.Flavor = 'Apple' AND T3.Food = 'Pie') OR T1.CustomerId = 12
+extra gold: SELECT T1.receipt FROM items AS T1 JOIN goods AS T2 ON T1.item  =  T2.id WHERE T2.flavor  =  "Apple" AND T2.food  =  "Pie" UNION SELECT ReceiptNumber FROM receipts WHERE CustomerId  =  12
+
+extra pred: SELECT ReceiptNumber, Date FROM receipts WHERE Date = (SELECT MAX(Date) FROM receipts)
+extra gold: SELECT ReceiptNumber ,  date FROM receipts WHERE date  =  (SELECT date FROM receipts ORDER BY date DESC LIMIT 1)
+
+extra pred: SELECT DISTINCT t1.ReceiptNumber  FROM receipts AS t1 LEFT JOIN items AS t2 ON t1.ReceiptNumber = t2.Receipt LEFT JOIN goods AS t3 ON t2.Item = t3.Id WHERE t1.Date = (SELECT MIN(Date) FROM receipts)     OR t3.Price > 10.0
+extra gold: SELECT T1.Receipt FROM items AS T1 JOIN goods AS T2 ON T1.item  =  T2.id WHERE T2.price  >  10 UNION SELECT ReceiptNumber FROM receipts WHERE date  =  (SELECT date FROM receipts ORDER BY date LIMIT 1)
+
+hard pred: SELECT T1.FirstName, T1.LastName, COUNT(T2.ReceiptNumber) FROM customers AS T1 JOIN receipts AS T2 ON T1.Id = T2.CustomerId GROUP BY T1.Id ORDER BY COUNT(T2.ReceiptNumber) DESC LIMIT 1
+hard gold: SELECT CustomerId ,  count(*) FROM receipts GROUP BY CustomerId ORDER BY count(*) DESC LIMIT 1
+
+hard pred: SELECT T1.Flavor || ' ' || T1.Food FROM goods AS T1 JOIN items AS T2 ON T1.Id = T2.Item GROUP BY T2.Item ORDER BY count(*) DESC LIMIT 3
+hard gold: SELECT item FROM items GROUP BY item ORDER BY COUNT (*) DESC LIMIT 3
+
+medium pred: SELECT Make, COUNT(*) FROM driver WHERE CAST(Points AS INTEGER) > 150 GROUP BY Make
+medium gold: SELECT make ,  count(*) FROM driver WHERE points  >  150 GROUP BY make
+
+hard pred: SELECT Country FROM country WHERE Country_Id NOT IN (SELECT DISTINCT Country FROM driver WHERE Country IS NOT NULL)
+hard gold: SELECT country FROM country WHERE country_id NOT IN (SELECT country FROM driver)
+
+extra pred: SELECT T1.Manager, T1.Sponsor  FROM team AS T1 JOIN team_driver AS T2 ON T1.Team_ID = T2.Team_ID GROUP BY T1.Team_ID ORDER BY COUNT(T2.Driver_ID) DESC LIMIT 1;
+extra gold: SELECT t1.manager ,  t1.sponsor FROM team AS t1 JOIN team_driver AS t2 ON t1.team_id  =  t2.team_id GROUP BY t2.team_id ORDER BY count(*) DESC LIMIT 1
+
+easy pred: SELECT DISTINCT Location FROM Warehouses
+easy gold: SELECT count(DISTINCT LOCATION) FROM warehouses
+
+extra pred: SELECT DISTINCT w.Location FROM Warehouses w JOIN Boxes b ON w.Code = b.Warehouse WHERE b.Contents IN ('Rocks', 'Scissors') GROUP BY w.Code, w.Location HAVING COUNT(DISTINCT b.Contents) = 2;
+extra gold: SELECT T2.location FROM boxes AS T1 JOIN warehouses AS T2 ON T1.warehouse  =  T2.code WHERE T1.contents  =  'Rocks' INTERSECT SELECT T2.location FROM boxes AS T1 JOIN warehouses AS T2 ON T1.warehouse  =  T2.code WHERE T1.contents  =  'Scissors'
+
+medium pred: SELECT T2.Location, COUNT(T1.Code) FROM Boxes AS T1 JOIN Warehouses AS T2 ON T1.Warehouse = T2.Code GROUP BY T2.Code
+medium gold: SELECT count(*) ,  warehouse FROM boxes GROUP BY warehouse
+
+medium pred: SELECT T2.Location, COUNT(DISTINCT T1.Contents)  FROM Boxes AS T1  JOIN Warehouses AS T2 ON T1.Warehouse = T2.Code  GROUP BY T2.Code, T2.Location
+medium gold: SELECT count(DISTINCT CONTENTS) ,  warehouse FROM boxes GROUP BY warehouse
+
+extra pred: SELECT T1.University_Name FROM university AS T1 JOIN major_ranking AS T2 ON T1.University_ID = T2.University_ID WHERE T2.Rank = 1 GROUP BY T1.University_ID ORDER BY COUNT(*) DESC LIMIT 1
+extra gold: SELECT T2.university_name FROM Major_Ranking AS T1 JOIN University AS T2 ON T1.university_id  =  T2.university_id WHERE T1.rank  =  1 GROUP BY T2.university_name ORDER BY count(*) DESC LIMIT 1
+
+easy pred: SELECT count(Movie) FROM MovieTheaters;
+easy gold: SELECT count(*) FROM movies AS T1 JOIN movietheaters AS T2 ON T1.code  =  T2.movie
+
+hard pred: SELECT
+hard gold: SELECT title FROM movies EXCEPT SELECT T1.title FROM movies AS T1 JOIN movietheaters AS T2 ON T1.code  =  T2.movie WHERE T2.name  =  'Odeon'
+
+easy pred: SELECT Name FROM MovieTheaters WHERE Movie IS NULL;
+easy gold: SELECT DISTINCT name FROM MovieTheaters WHERE Movie  =  'null'
+
+extra pred: SELECT count(*)  FROM Package  JOIN Client AS SenderClient ON Package.Sender = SenderClient.AccountNumber JOIN Client AS RecipientClient ON Package.Recipient = RecipientClient.AccountNumber WHERE SenderClient.Name = 'Ogden Wernstrom' AND RecipientClient.Name = 'Leo Wong';
+extra gold: SELECT T1.PackageNumber FROM PACKAGE AS T1 JOIN Client AS T2 ON T1.Sender  =  T2.AccountNumber WHERE T2.Name = "Ogden Wernstrom" INTERSECT SELECT T1.PackageNumber FROM PACKAGE AS T1 JOIN Client AS T2 ON T1.Recipient  =  T2.AccountNumber WHERE T2.Name = "Leo Wong"
+
+extra pred: SELECT Planet.Name  FROM Shipment  JOIN Planet ON Shipment.Planet = Planet.PlanetID  GROUP BY Shipment.Planet  ORDER BY COUNT(Shipment.ShipmentID) DESC  LIMIT 1
+extra gold: SELECT T2.Name FROM Shipment AS T1 JOIN Planet AS T2 ON T1.Planet = T2.PlanetID GROUP BY T1.Planet ORDER BY count(*) DESC LIMIT 1;
+
+medium pred: SELECT count(T1.ShipmentID), T2.Name FROM Shipment AS T1 JOIN Employee AS T2 ON T1.Manager = T2.EmployeeID GROUP BY T1.Manager
+medium gold: SELECT T2.Name ,  count(*) FROM Shipment AS T1 JOIN Employee AS T2 ON T1.Manager = T2.EmployeeID GROUP BY T1.Manager;
+
+hard pred: SELECT T1.Name FROM Planet AS T1 JOIN Shipment AS T2 ON T1.PlanetID = T2.Planet JOIN Package AS T3 ON T2.ShipmentID = T3.Shipment GROUP BY T1.PlanetID, T1.Name HAVING SUM(T3.Weight) > 30
+hard gold: SELECT T3.Name FROM PACKAGE AS T1 JOIN Shipment AS T2 ON T1.Shipment = T2.ShipmentID JOIN Planet AS T3 ON T2.Planet = T3.PlanetID GROUP BY T2.Planet HAVING sum(T1.Weight)  >  30;
+
+hard pred: SELECT Name FROM Employee WHERE EmployeeID NOT IN (SELECT Employee FROM Has_Clearance JOIN Planet ON Has_Clearance.Planet = Planet.PlanetID WHERE Planet.Name = 'Mars')
+hard gold: SELECT Name FROM Employee EXCEPT SELECT T2.Name FROM Has_Clearance AS T1 JOIN Employee AS T2 ON T1.Employee = T2.EmployeeID JOIN Planet AS T3 ON T1.Planet = T3.PlanetID WHERE T3.Name = "Mars";
+
+hard pred: SELECT T1.Name FROM Planet AS T1 JOIN Has_Clearance AS T2 ON T1.PlanetID = T2.Planet GROUP BY T1.PlanetID, T1.Name HAVING COUNT(T2.Employee) = 1
+hard gold: SELECT T3.Name FROM Has_Clearance AS T1 JOIN Employee AS T2 ON T1.Employee = T2.EmployeeID JOIN Planet AS T3 ON T1.Planet = T3.PlanetID GROUP BY T1.Planet HAVING count(*)  =  1;
+
+hard pred: SELECT T1.Player_name, T1.Rank_of_the_year FROM player AS T1 INNER JOIN game_player AS T2 ON T1.Player_ID  =  T2.Player_ID INNER JOIN game AS T3 ON T2.Game_ID  =  T3.Game_ID WHERE T3.Title  =  'Super Mario World'
+hard gold: SELECT T3.Player_name ,  T3.rank_of_the_year FROM game AS T1 JOIN game_player AS T2 ON T1.Game_ID  =  T2.Game_ID JOIN player AS T3 ON T2.Player_ID  =  T3.Player_ID WHERE T1.Title  =  "Super Mario World"
+
+hard pred: SELECT Title FROM game WHERE Game_ID NOT IN (   SELECT gp.Game_ID FROM game_player gp JOIN player p ON gp.Player_ID = p.Player_ID WHERE p.Position = 'Guard' )
+hard gold: SELECT Title FROM game EXCEPT SELECT T1.Title FROM game AS T1 JOIN game_player AS T2 ON T1.Game_ID  =  T2.Game_ID JOIN player AS T3 ON T2.Player_ID  =  T3.Player_ID WHERE T3.Position  =  "Guard"
+
+medium pred: SELECT Title, Release_date FROM book ORDER BY CAST(Sale_Amount AS REAL) DESC LIMIT 5
+medium gold: SELECT title ,  release_date FROM book ORDER BY sale_amount DESC LIMIT 5
+
+medium pred: SELECT T1.Name, SUM(CAST(T2.Sale_Amount AS REAL)) FROM press AS T1 JOIN book AS T2 ON T1.Press_ID = T2.Press_ID GROUP BY T1.Press_ID
+medium gold: SELECT sum(t1.sale_amount) ,  t2.name FROM book AS t1 JOIN press AS t2 ON t1.press_id  =  t2.press_id GROUP BY t1.press_id
+
+hard pred: SELECT T2.process_name FROM Business_Processes AS T1 JOIN Business_Processes AS T2 ON T1.next_process_id = T2.process_id WHERE T1.process_id = 9
+hard gold: SELECT process_name FROM Business_processes WHERE process_id  =  (SELECT next_process_id FROM Business_processes WHERE process_id  =  9)
+
+extra pred: SELECT T1.agency_id, T1.agency_details  FROM Agencies AS T1  JOIN Clients AS T2 ON T1.agency_id = T2.agency_id  GROUP BY T1.agency_id, T1.agency_details  ORDER BY COUNT(T2.client_id) DESC  LIMIT 1;
+extra gold: SELECT T1.agency_id ,  T1.agency_details FROM Agencies AS T1 JOIN Clients AS T2 ON T1.agency_id  =  T2.agency_id GROUP BY T1.agency_id ORDER BY count(*) DESC LIMIT 1
+
+easy pred: SELECT count(invoice_id) FROM Invoices
+easy gold: SELECT count(*) FROM Invoices
+
+medium pred: SELECT T1.client_id, count(T2.invoice_id) FROM Clients AS T1 JOIN Invoices AS T2 ON T1.client_id = T2.client_id GROUP BY T1.client_id
+medium gold: SELECT client_id ,  count(*) FROM Invoices GROUP BY client_id
+
+extra pred: SELECT T1.invoice_id, T1.invoice_status, T1.invoice_details  FROM Invoices AS T1  JOIN Payments AS T2 ON T1.invoice_id = T2.invoice_id  GROUP BY T1.invoice_id, T1.invoice_status, T1.invoice_details  ORDER BY COUNT(T2.payment_id) DESC  LIMIT 1;
+extra gold: SELECT T1.invoice_id ,  T2.invoice_status ,  T2.invoice_details FROM Payments AS T1 JOIN Invoices AS T2 ON T1.invoice_id  =  T2.invoice_id GROUP BY T1.invoice_id ORDER BY count(*) DESC LIMIT 1
+
+medium pred: SELECT t1.agency_id, count(*) FROM Agencies AS t1 JOIN Staff AS t2 ON t1.agency_id  =  t2.agency_id GROUP BY t1.agency_id
+medium gold: SELECT agency_id ,  count(*) FROM Staff GROUP BY agency_id
+
+hard pred: SELECT staff_id FROM Staff_in_Meetings GROUP BY staff_id ORDER BY COUNT(meeting_id) ASC LIMIT 1;
+hard gold: SELECT staff_id ,  count(*) FROM Staff_in_meetings GROUP BY staff_id ORDER BY count(*) ASC LIMIT 1;
+
+hard pred: SELECT DISTINCT T1.staff_id, T1.staff_details FROM Staff AS T1 JOIN Staff_in_Meetings AS T2 ON T1.staff_id = T2.staff_id WHERE T1.staff_details LIKE '%s%'
+hard gold: SELECT staff_id ,  staff_details FROM staff WHERE staff_details LIKE "%s%" GROUP BY staff_id HAVING count(*)  >=  1
+
+                     easy                 medium               hard                 extra                all                 
+count                65                   120                  65                   50                   300                 
+=====================   EXECUTION ACCURACY     =====================
+execution            0.938                0.908                0.846                0.720                0.870               
+
+====================== EXACT MATCHING ACCURACY =====================
+exact match          0.877                0.717                0.554                0.420                0.667               
+
+---------------------PARTIAL MATCHING ACCURACY----------------------
+select               0.922                0.862                0.939                0.933                0.903               
+select(no AGG)       0.938                0.872                0.939                0.933                0.910               
+where                0.947                0.857                0.778                0.760                0.830               
+where(no OP)         0.947                0.886                0.815                0.880                0.877               
+group(no Having)     1.000                0.895                0.875                0.440                0.756               
+group                1.000                0.816                0.875                0.440                0.720               
+order                1.000                1.000                0.875                0.455                0.791               
+and/or               1.000                0.992                0.984                0.939                0.983               
+IUEN                 0.000                0.000                1.000                0.750                0.800               
+keywords             0.966                0.966                0.917                0.889                0.938               
+---------------------- PARTIAL MATCHING RECALL ----------------------
+select               0.908                0.783                0.708                0.840                0.803               
+select(no AGG)       0.923                0.792                0.708                0.840                0.810               
+where                0.947                0.833                0.600                0.633                0.733               
+where(no OP)         0.947                0.861                0.629                0.733                0.775               
+group(no Having)     0.750                0.773                0.636                0.440                0.653               
+group                0.750                0.705                0.636                0.440                0.621               
+order                0.875                0.880                0.737                0.435                0.707               
+and/or               0.985                1.000                0.953                0.979                0.983               
+IUEN                 0.000                0.000                0.167                0.333                0.267               
+keywords             0.903                0.878                0.688                0.800                0.815               
+---------------------- PARTIAL MATCHING F1 --------------------------
+select               0.915                0.821                0.807                0.884                0.850               
+select(no AGG)       0.930                0.830                0.807                0.884                0.857               
+where                0.947                0.845                0.677                0.691                0.779               
+where(no OP)         0.947                0.873                0.710                0.800                0.823               
+group(no Having)     0.857                0.829                0.737                0.440                0.701               
+group                0.857                0.756                0.737                0.440                0.667               
+order                0.933                0.936                0.800                0.444                0.746               
+and/or               0.992                0.996                0.968                0.958                0.983               
+IUEN                 1.000                1.000                0.286                0.462                0.400               
+keywords             0.933                0.920                0.786                0.842                0.872               

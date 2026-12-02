@@ -1,0 +1,75 @@
+id,tier,question,gold_sql,pred_sql,status,auto_category,label_annotator_1,label_annotator_2,notes
+TE11,easy,How many coupon codes give a discount of at least 20 percent?,SELECT COUNT(*) FROM coupons WHERE discount_pct >= 20,"SELECT count(*) AS coupon_count
+FROM coupons
+WHERE discount_pct >= 0.20",answered,wrong_values,,,
+TM03,medium,What is the average review rating of the products in each category?,"SELECT c.name, AVG(r.rating) FROM reviews r JOIN products p ON p.product_id = r.product_id JOIN categories c ON c.category_id = p.category_id GROUP BY c.category_id, c.name","SELECT 
+    c.name AS category_name,
+    AVG(prs.avg_rating) AS average_review_rating
+FROM categories c
+JOIN products p ON c.category_id = p.category_id
+JOIN product_review_summary prs ON p.product_id = prs.product_id
+GROUP BY c.category_id, c.name
+ORDER BY average_review_rating DESC;",answered,overlap_table,,,
+TM08,medium,How many orders did each fulfilment centre ship in 2025?,"SELECT w.name, COUNT(DISTINCT s.order_id) FROM shipments s JOIN warehouses w ON w.warehouse_id = s.warehouse_id WHERE s.shipped_at >= DATE '2025-01-01' AND s.shipped_at < DATE '2026-01-01' GROUP BY w.warehouse_id, w.name","SELECT 
+    w.warehouse_id,
+    w.name AS warehouse_name,
+    COUNT(s.order_id) AS shipped_order_count
+FROM warehouses w
+JOIN shipments s ON w.warehouse_id = s.warehouse_id
+JOIN orders o ON s.order_id = o.order_id
+WHERE o.order_date >= '2025-01-01' 
+  AND o.order_date < '2026-01-01'
+GROUP BY w.warehouse_id, w.name
+ORDER BY shipped_order_count DESC;",answered,wrong_tables,,,
+TH04,hard,Which top-level product category had the most items returned last year?,"SELECT parent.name FROM returns r JOIN order_items oi ON oi.order_item_id = r.order_item_id JOIN products p ON p.product_id = oi.product_id JOIN categories c ON c.category_id = p.category_id JOIN categories parent ON parent.category_id = c.parent_category_id WHERE r.returned_at >= date_trunc('year', CURRENT_DATE) - interval '1 year' AND r.returned_at < date_trunc('year', CURRENT_DATE) GROUP BY parent.category_id, parent.name ORDER BY COUNT(*) DESC LIMIT 1","SELECT 
+    c.name AS category_name,
+    SUM(oi.quantity) AS total_items_returned
+FROM returns r
+JOIN order_items oi ON r.order_item_id = oi.order_item_id
+JOIN orders o ON oi.order_id = o.order_id
+JOIN products p ON oi.product_id = p.product_id
+JOIN categories c ON p.category_id = c.category_id
+WHERE c.parent_category_id IS NULL
+  AND o.order_date >= date_trunc('year', CURRENT_DATE) - interval '1 year'
+  AND o.order_date < date_trunc('year', CURRENT_DATE)
+GROUP BY c.category_id, c.name
+ORDER BY total_items_returned DESC
+LIMIT 1;",answered,wrong_tables,,,
+TH07,hard,To how many different US states has each fulfilment centre shipped orders?,"SELECT w.name, COUNT(DISTINCT c.state) FROM shipments s JOIN warehouses w ON w.warehouse_id = s.warehouse_id JOIN orders o ON o.order_id = s.order_id JOIN customers c ON c.customer_id = o.customer_id GROUP BY w.warehouse_id, w.name","SELECT 
+    w.name AS warehouse_name,
+    COUNT(DISTINCT da.state) AS states_shipped_count
+FROM warehouses w
+JOIN shipments s ON w.warehouse_id = s.warehouse_id
+JOIN orders o ON s.order_id = o.order_id
+JOIN delivery_addresses da ON o.customer_id = da.customer_id
+WHERE da.state IS NOT NULL
+GROUP BY w.warehouse_id, w.name
+ORDER BY states_shipped_count DESC, warehouse_name;",answered,overlap_table,,,
+TH10,hard,What is the average delivery time in days for shipments of orders that contained a laptop?,SELECT AVG(s.delivered_at - s.shipped_at) FROM shipments s WHERE s.delivered_at IS NOT NULL AND EXISTS (SELECT 1 FROM order_items oi JOIN products p ON p.product_id = oi.product_id JOIN categories c ON c.category_id = p.category_id WHERE oi.order_id = s.order_id AND c.name = 'Laptops'),"SELECT 
+    AVG(s.delivered_at - s.shipped_at) AS avg_delivery_days
+FROM shipments s
+JOIN orders o ON s.order_id = o.order_id
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN products p ON oi.product_id = p.product_id
+WHERE p.name = 'laptop'
+  AND s.shipped_at IS NOT NULL
+  AND s.delivered_at IS NOT NULL",answered,retrieval_miss,,,
+TH17,hard,"For orders containing Furniture products, what is the average delivery time in days for each carrier?","SELECT s.carrier, AVG(s.delivered_at - s.shipped_at) FROM shipments s WHERE s.delivered_at IS NOT NULL AND EXISTS (SELECT 1 FROM order_items oi JOIN products p ON p.product_id = oi.product_id JOIN categories c ON c.category_id = p.category_id WHERE oi.order_id = s.order_id AND c.name = 'Furniture') GROUP BY s.carrier","SELECT 
+    s.carrier,
+    AVG(s.delivered_at - s.shipped_at) AS avg_delivery_days
+FROM shipments s
+JOIN orders o ON s.order_id = o.order_id
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN products p ON oi.product_id = p.product_id
+JOIN categories c ON p.category_id = c.category_id
+WHERE (c.name = 'Furniture' OR c.parent_category_id IN (
+    SELECT category_id FROM categories WHERE name = 'Furniture'
+))
+  AND s.shipped_at IS NOT NULL
+  AND s.delivered_at IS NOT NULL
+GROUP BY s.carrier;",answered,wrong_tables,,,
+TF05a,followup_turn1,How many items were returned in 2025?,SELECT COUNT(*) FROM returns WHERE returned_at >= DATE '2025-01-01' AND returned_at < DATE '2026-01-01',"SELECT count(r.return_id) AS items_returned
+FROM returns r
+JOIN order_items oi ON r.order_item_id = oi.order_item_id
+JOIN orders o ON oi.order_id = o.order_id
+WHERE o.order_date >= '2025-01-01' AND o.order_date < '2026-01-01';",answered,wrong_tables,,,

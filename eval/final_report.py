@@ -140,6 +140,22 @@ def spider_table() -> list[str]:
     return out
 
 
+def paired_spider_table() -> list[str]:
+    """Exact McNemar test, final vs full schema, on the same Spider questions (official EX)."""
+    out = ["| Split | Comparison | n | only A correct | only B correct | exact McNemar p |", "|---|---|---|---|---|---|"]
+    found = False
+    for fa in sorted((FINAL / "spider").glob("*__final__*.jsonl")):
+        fb = fa.with_name(fa.name.replace("__final__", "__full__"))
+        if "__oracle__" in fa.name or not fb.exists():
+            continue
+        found = True
+        a, b = ({r["item"]["id"]: bool(r["score"]["ex"]) for r in map(json.loads, f.open())} for f in (fa, fb))
+        m = mcnemar(a, b)
+        out.append(f"| {fa.name.split('__')[0].removeprefix('spider-')} | {CONFIG_LABEL['final']} (A) vs "
+                   f"{CONFIG_LABEL['full']} (B) | {m['n']} | {m['only_a']} | {m['only_b']} | {m['p_value']:.3f} |")
+    return out if found else ["(needs both runs)"]
+
+
 def csv_table(path: Path, cols: list[str], rename=None, filt=None) -> list[str]:
     if not path.exists():
         return [f"(missing {path.name})"]
@@ -227,6 +243,7 @@ def build_sections() -> dict[str, list[str]]:
         "dev_gap": gap_table(groups, model),
         "dev15": main_table(groups, "dev", "ecommerce15", model),
         "spider": spider_table(),
+        "paired_spider": paired_spider_table(),
         "pooled": csv_table(FINAL / "spider_pooled_retrieval.csv",
                             ["config", "n", "join_recall", "top_anchor_right_db", "avg_tables", "avg_tokens",
                              "jr_easy", "jr_medium", "jr_hard", "jr_extra"]),
@@ -246,6 +263,7 @@ TITLES = {
     "paired_test235": "Paired tests, test @ 235 tables", "main_enterprise": "Enterprise questions (traps, overlaps, department tables)",
     "paired_enterprise": "Paired tests, enterprise questions", "dev_gap": "Development vs held-out accuracy",
     "dev15": "Development set (used for tuning), 15-table database", "spider": "Spider 1.0 (official metrics)",
+    "paired_spider": "Paired tests, Spider",
     "pooled": "Retrieval over all 206 Spider databases pooled (~1,000 real tables)",
     "retrieval_select": "Retrieval selection on the dev set", "retrieval_heldout": "Retrieval on held-out questions",
     "errors": "Failure categories (automatic, repeat 1)", "models": "Model comparison", "oracle": "Harness self-tests (gold SQL as generator)",

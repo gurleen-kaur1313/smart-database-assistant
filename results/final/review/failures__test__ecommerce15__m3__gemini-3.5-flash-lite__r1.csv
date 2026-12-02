@@ -1,0 +1,99 @@
+id,tier,question,gold_sql,pred_sql,status,auto_category,label_annotator_1,label_annotator_2,notes
+TE11,easy,How many coupon codes give a discount of at least 20 percent?,SELECT COUNT(*) FROM coupons WHERE discount_pct >= 20,"SELECT count(*) AS coupon_count
+FROM coupons
+WHERE discount_pct >= 0.20;",answered,wrong_values,,,
+TM01,medium,How many orders did each customer segment place in 2025?,"SELECT c.segment, COUNT(*) FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE o.order_date >= DATE '2025-01-01' AND o.order_date < DATE '2026-01-01' GROUP BY c.segment","SELECT 
+    c.segment,
+    COUNT(o.order_id) AS order_count
+FROM customers c
+JOIN orders o ON c.customer_id = o.customer_id
+WHERE o.order_date >= '2025-01-01' 
+  AND o.order_date <= '2025-12-31'
+  AND o.status != 'cancelled'
+GROUP BY c.segment
+ORDER BY order_count DESC;",answered,wrong_values,,,
+TM04,medium,How many orders used a coupon in each month of 2025?,"SELECT date_trunc('month', o.order_date) AS month, COUNT(*) FROM orders o WHERE o.coupon_id IS NOT NULL AND o.order_date >= DATE '2025-01-01' AND o.order_date < DATE '2026-01-01' GROUP BY 1 ORDER BY 1","SELECT 
+    TO_CHAR(order_date, 'YYYY-MM') AS month,
+    COUNT(order_id) AS orders_with_coupon_count
+FROM orders
+WHERE coupon_id IS NOT NULL
+  AND status <> 'cancelled'
+  AND order_date >= '2025-01-01'
+  AND order_date < '2026-01-01'
+GROUP BY TO_CHAR(order_date, 'YYYY-MM')
+ORDER BY month;",answered,wrong_values,,,
+TM05,medium,How many orders did our busiest sales representative handle in 2025?,SELECT COUNT(*) FROM orders o WHERE o.employee_id IS NOT NULL AND o.order_date >= DATE '2025-01-01' AND o.order_date < DATE '2026-01-01' GROUP BY o.employee_id ORDER BY COUNT(*) DESC LIMIT 1,"SELECT 
+  e.first_name,
+  e.last_name,
+  COUNT(o.order_id) AS order_count
+FROM employees e
+JOIN orders o ON e.employee_id = o.employee_id
+WHERE o.order_date >= '2025-01-01' 
+  AND o.order_date <= '2025-12-31'
+  AND o.status <> 'cancelled'
+GROUP BY e.employee_id, e.first_name, e.last_name
+ORDER BY order_count DESC
+LIMIT 1;",answered,wrong_tables,,,
+TM14,medium,How many different customers placed an order last month?,"SELECT COUNT(DISTINCT o.customer_id) FROM orders o WHERE o.order_date >= date_trunc('month', CURRENT_DATE) - interval '1 month' AND o.order_date < date_trunc('month', CURRENT_DATE)","SELECT COUNT(DISTINCT customer_id) AS active_customers_count
+FROM orders
+WHERE status != 'cancelled'
+  AND order_date >= date_trunc('month', CURRENT_DATE - INTERVAL '1 month')
+  AND order_date < date_trunc('month', CURRENT_DATE);",answered,wrong_values,,,
+TH09,hard,How many customers ordered in 2024 but did not order at all in 2025?,SELECT COUNT(DISTINCT o.customer_id) FROM orders o WHERE o.order_date >= DATE '2024-01-01' AND o.order_date < DATE '2025-01-01' AND NOT EXISTS (SELECT 1 FROM orders o2 WHERE o2.customer_id = o.customer_id AND o2.order_date >= DATE '2025-01-01' AND o2.order_date < DATE '2026-01-01'),"SELECT COUNT(DISTINCT customer_id) AS customer_count
+FROM orders
+WHERE order_date >= '2024-01-01' AND order_date <= '2024-12-31'
+  AND status <> 'cancelled'
+  AND customer_id NOT IN (
+    SELECT customer_id
+    FROM orders
+    WHERE order_date >= '2025-01-01' AND order_date <= '2025-12-31'
+      AND status <> 'cancelled'
+  );",answered,wrong_values,,,
+TH10,hard,What is the average delivery time in days for shipments of orders that contained a laptop?,SELECT AVG(s.delivered_at - s.shipped_at) FROM shipments s WHERE s.delivered_at IS NOT NULL AND EXISTS (SELECT 1 FROM order_items oi JOIN products p ON p.product_id = oi.product_id JOIN categories c ON c.category_id = p.category_id WHERE oi.order_id = s.order_id AND c.name = 'Laptops'),"SELECT 
+  AVG(s.delivered_at - s.shipped_at) AS average_delivery_time_days
+FROM shipments s
+JOIN orders o ON s.order_id = o.order_id
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN products p ON oi.product_id = p.product_id
+WHERE o.status != 'cancelled'
+  AND s.delivered_at IS NOT NULL
+  AND p.name ILIKE '%laptop%'",answered,retrieval_miss,,,
+TH17,hard,"For orders containing Furniture products, what is the average delivery time in days for each carrier?","SELECT s.carrier, AVG(s.delivered_at - s.shipped_at) FROM shipments s WHERE s.delivered_at IS NOT NULL AND EXISTS (SELECT 1 FROM order_items oi JOIN products p ON p.product_id = oi.product_id JOIN categories c ON c.category_id = p.category_id WHERE oi.order_id = s.order_id AND c.name = 'Furniture') GROUP BY s.carrier","SELECT 
+    s.carrier,
+    AVG(s.delivered_at - s.shipped_at) AS average_delivery_days
+FROM shipments s
+JOIN orders o ON s.order_id = o.order_id
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN products p ON oi.product_id = p.product_id
+JOIN categories c ON p.category_id = c.category_id
+WHERE o.status != 'cancelled'
+  AND c.name ILIKE '%furniture%'
+  AND s.shipped_at IS NOT NULL
+  AND s.delivered_at IS NOT NULL
+GROUP BY s.carrier;",answered,retrieval_miss,,,
+TH18,hard,How much revenue in 2025 came from customers whose first order was placed in 2024?,SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status <> 'cancelled' AND o.order_date >= DATE '2025-01-01' AND o.order_date < DATE '2026-01-01' AND o.customer_id IN (SELECT customer_id FROM orders GROUP BY customer_id HAVING MIN(order_date) >= DATE '2024-01-01' AND MIN(order_date) < DATE '2025-01-01'),"SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) AS total_revenue
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN customers c ON o.customer_id = c.customer_id
+WHERE EXTRACT(YEAR FROM o.order_date) = 2025
+  AND o.status <> 'cancelled'
+  AND c.customer_id IN (
+      SELECT customer_id
+      FROM orders
+      WHERE status <> 'cancelled'
+      GROUP BY customer_id
+      HAVING MIN(order_date) >= '2024-01-01' 
+         AND MIN(order_date) <= '2024-12-31'
+  );",answered,wrong_tables,,,
+TF01a,followup_turn1,How many orders did we get in 2025?,SELECT COUNT(*) FROM orders o WHERE o.order_date >= DATE '2025-01-01' AND o.order_date < DATE '2026-01-01',"SELECT COUNT(*) AS order_count
+FROM orders
+WHERE order_date >= '2025-01-01'
+  AND order_date <= '2025-12-31'
+  AND status <> 'cancelled';",answered,wrong_values,,,
+TF05a,followup_turn1,How many items were returned in 2025?,SELECT COUNT(*) FROM returns WHERE returned_at >= DATE '2025-01-01' AND returned_at < DATE '2026-01-01',"SELECT SUM(oi.quantity) AS returned_items_count
+FROM returns r
+JOIN order_items oi ON r.order_item_id = oi.order_item_id
+JOIN orders o ON oi.order_id = o.order_id
+WHERE o.status != 'cancelled'
+  AND r.returned_at >= '2025-01-01'
+  AND r.returned_at <= '2025-12-31';",answered,wrong_tables,,,

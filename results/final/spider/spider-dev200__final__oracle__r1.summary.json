@@ -10,34 +10,34 @@
     "overall": {
       "n": 200,
       "official_ex": 1.0,
-      "relaxed_ex": 0.99,
+      "relaxed_ex": 1.0,
       "valid_sql_rate": 1.0,
-      "join_recall_first_context": 0.765,
+      "join_recall_first_context": 1.0,
       "avg_input_tokens": 0.0,
       "llm_calls_per_question": 1.0,
-      "avg_latency_ms": 6.955200649681501,
+      "avg_latency_ms": 6.826918710721657,
       "official_ts": 1.0
     },
     "easy": {
       "n": 48,
       "official_ex": 1.0,
-      "relaxed_ex": 0.9791666666666666,
+      "relaxed_ex": 1.0,
       "valid_sql_rate": 1.0,
-      "join_recall_first_context": 0.7916666666666666,
+      "join_recall_first_context": 1.0,
       "avg_input_tokens": 0.0,
       "llm_calls_per_question": 1.0,
-      "avg_latency_ms": 6.521513002856712,
+      "avg_latency_ms": 5.949548600862424,
       "official_ts": 1.0
     },
     "medium": {
       "n": 86,
       "official_ex": 1.0,
-      "relaxed_ex": 0.9883720930232558,
+      "relaxed_ex": 1.0,
       "valid_sql_rate": 1.0,
-      "join_recall_first_context": 0.7325581395348837,
+      "join_recall_first_context": 1.0,
       "avg_input_tokens": 0.0,
       "llm_calls_per_question": 1.0,
-      "avg_latency_ms": 6.751915741830977,
+      "avg_latency_ms": 7.087165162882356,
       "official_ts": 1.0
     },
     "hard": {
@@ -45,10 +45,10 @@
       "official_ex": 1.0,
       "relaxed_ex": 1.0,
       "valid_sql_rate": 1.0,
-      "join_recall_first_context": 0.8235294117647058,
+      "join_recall_first_context": 1.0,
       "avg_input_tokens": 0.0,
       "llm_calls_per_question": 1.0,
-      "avg_latency_ms": 7.641416681615417,
+      "avg_latency_ms": 6.604403154650593,
       "official_ts": 1.0
     },
     "extra": {
@@ -56,11 +56,17 @@
       "official_ex": 1.0,
       "relaxed_ex": 1.0,
       "valid_sql_rate": 1.0,
-      "join_recall_first_context": 0.75,
+      "join_recall_first_context": 1.0,
       "avg_input_tokens": 0.0,
       "llm_calls_per_question": 1.0,
-      "avg_latency_ms": 7.422955775837181,
+      "avg_latency_ms": 7.679984313654131,
       "official_ts": 1.0
     }
+  },
+  "official_report": "spider-dev200__final__oracle__r1.official.txt",
+  "official_script": {
+    "execution_all": 1.0,
+    "exact_match_all": 1.0,
+    "note": "script rewrites \"value\" -> \"1\" in predictions"
   }
 }

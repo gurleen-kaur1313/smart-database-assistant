@@ -1,0 +1,72 @@
+{
+  "run": "spider-dev200__full__gemini-3.5-flash-lite__r1",
+  "split": "dev",
+  "config": "full",
+  "model": "gemini-3.5-flash-lite",
+  "repeat": 1,
+  "databases": 20,
+  "sample_seed": 0,
+  "metrics": {
+    "overall": {
+      "n": 200,
+      "official_ex": 0.86,
+      "relaxed_ex": 0.85,
+      "valid_sql_rate": 1.0,
+      "join_recall_first_context": 1.0,
+      "avg_input_tokens": 978.48,
+      "llm_calls_per_question": 1.0,
+      "avg_latency_ms": 2.793235606222879,
+      "official_ts": 0.795
+    },
+    "easy": {
+      "n": 48,
+      "official_ex": 0.9583333333333334,
+      "relaxed_ex": 0.9375,
+      "valid_sql_rate": 1.0,
+      "join_recall_first_context": 1.0,
+      "avg_input_tokens": 981.5208333333334,
+      "llm_calls_per_question": 1.0,
+      "avg_latency_ms": 2.3788071254481715,
+      "official_ts": 0.9583333333333334
+    },
+    "medium": {
+      "n": 86,
+      "official_ex": 0.9069767441860465,
+      "relaxed_ex": 0.9069767441860465,
+      "valid_sql_rate": 1.0,
+      "join_recall_first_context": 1.0,
+      "avg_input_tokens": 977.546511627907,
+      "llm_calls_per_question": 1.0,
+      "avg_latency_ms": 2.89943024413227,
+      "official_ts": 0.8488372093023255
+    },
+    "hard": {
+      "n": 34,
+      "official_ex": 0.9117647058823529,
+      "relaxed_ex": 0.9117647058823529,
+      "valid_sql_rate": 1.0,
+      "join_recall_first_context": 1.0,
+      "avg_input_tokens": 742.5882352941177,
+      "llm_calls_per_question": 1.0,
+      "avg_latency_ms": 2.3696397667449407,
+      "official_ts": 0.7941176470588235
+    },
+    "extra": {
+      "n": 32,
+      "official_ex": 0.53125,
+      "relaxed_ex": 0.5,
+      "valid_sql_rate": 1.0,
+      "join_recall_first_context": 1.0,
+      "avg_input_tokens": 1227.0625,
+      "llm_calls_per_question": 1.0,
+      "avg_latency_ms": 3.5795508174487622,
+      "official_ts": 0.40625
+    }
+  },
+  "official_report": "spider-dev200__full__gemini-3.5-flash-lite__r1.official.txt",
+  "official_script": {
+    "execution_all": 0.86,
+    "exact_match_all": 0.675,
+    "note": "script rewrites \"value\" -> \"1\" in predictions"
+  }
+}

@@ -1,0 +1,300 @@
+SELECT Manager, Captain FROM club;
+SELECT Name FROM player ORDER BY Wins_count ASC
+SELECT Country FROM player WHERE Earnings > 1400000 OR Earnings < 1100000
+SELECT Earnings FROM player WHERE Country = 'Australia' OR Country = 'Zimbabwe';
+SELECT Earnings FROM player WHERE Country = 'Australia' OR Country = 'Zimbabwe'
+SELECT T1.customer_id, T1.customer_first_name, T1.customer_last_name  FROM Customers AS T1  JOIN Orders AS T2 ON T1.customer_id = T2.customer_id  JOIN Order_Items AS T3 ON T2.order_id = T3.order_id  GROUP BY T1.customer_id, T1.customer_first_name, T1.customer_last_name HAVING COUNT(DISTINCT T2.order_id) > 2 AND COUNT(T3.order_item_id) >= 3;
+SELECT T1.invoice_status_code, T1.invoice_date, T2.shipment_date FROM Invoices AS T1 JOIN Shipments AS T2 ON T1.invoice_number = T2.invoice_number
+SELECT T1.invoice_status_code, T1.invoice_date, T2.shipment_date FROM Invoices AS T1 JOIN Shipments AS T2 ON T1.invoice_number = T2.invoice_number
+SELECT DISTINCT T1.product_name, T1.product_color FROM Products AS T1 INNER JOIN Order_Items AS T2 ON T1.product_id = T2.product_id INNER JOIN Shipment_Items AS T3 ON T2.order_item_id = T3.order_item_id
+SELECT
+SELECT count(DISTINCT payment_method_code) FROM Customer_Payment_Methods
+SELECT login_name, login_password FROM Customers WHERE phone_number LIKE '+12%'
+SELECT count(*) FROM Customers WHERE customer_id NOT IN (SELECT customer_id FROM Customer_Payment_Methods)
+SELECT T1.invoice_date, T1.invoice_number FROM Invoices AS T1 JOIN Shipments AS T2 ON T1.invoice_number  =  T2.invoice_number GROUP BY T1.invoice_number, T1.invoice_date HAVING COUNT(*)  >=  2
+SELECT Name FROM director WHERE Age > (SELECT AVG(Age) FROM director)
+SELECT Name FROM director ORDER BY Age DESC LIMIT 1
+SELECT count(*) FROM radio
+SELECT tv_show_name, Original_Airdate FROM tv_show
+SELECT Name FROM driver WHERE Citizenship = 'United States'
+SELECT Vehicle_ID  FROM vehicle_driver  GROUP BY Vehicle_ID  ORDER BY COUNT(*) ASC  LIMIT 1;
+SELECT count(DISTINCT T1.Driver_ID) FROM vehicle_driver AS T1 JOIN vehicle AS T2 ON T1.Vehicle_ID = T2.Vehicle_ID WHERE T2.Build_Year = '2012'
+SELECT DISTINCT T1.Name FROM driver AS T1 JOIN vehicle_driver AS T2 ON T1.Driver_ID = T2.Driver_ID JOIN vehicle AS T3 ON T2.Vehicle_ID = T3.Vehicle_ID WHERE T3.Power > 5000
+SELECT Model FROM vehicle WHERE Total_Production > 100 OR Top_Speed > 150
+SELECT T1.Name, T1.Citizenship FROM driver AS T1 JOIN vehicle_driver AS T2 ON T1.Driver_ID = T2.Driver_ID JOIN vehicle AS T3 ON T2.Vehicle_ID = T3.Vehicle_ID WHERE T3.Model = 'DJ1'
+SELECT DISTINCT Subject_Code FROM Exams ORDER BY Subject_Code ASC;
+SELECT DISTINCT Student_Answer_Text FROM Student_Answers WHERE Comments = 'Normal'
+SELECT count(DISTINCT Comments) FROM Student_Answers
+SELECT count(DISTINCT Comments) FROM Student_Answers
+SELECT Student_Answer_Text FROM Student_Answers GROUP BY Student_Answer_Text ORDER BY COUNT(*) DESC
+SELECT T1.First_Name, T2.Date_of_Answer FROM Students AS T1 INNER JOIN Student_Answers AS T2 ON T1.Student_ID = T2.Student_ID
+SELECT T1.Email_Adress, T2.Date_of_Answer FROM Students AS T1 JOIN Student_Answers AS T2 ON T1.Student_ID = T2.Student_ID ORDER BY T2.Date_of_Answer DESC
+SELECT Gender_MFU, count(*) FROM Students GROUP BY Gender_MFU
+SELECT Last_Name FROM Students WHERE Gender_MFU = 'F' OR Gender_MFU = 'M'
+SELECT First_Name FROM Students WHERE Student_ID NOT IN (SELECT Student_ID FROM Student_Answers)
+SELECT product_id, product_name FROM Products WHERE product_type_code = 'Hardware' ORDER BY product_price ASC LIMIT 1
+SELECT product_type_code, AVG(product_price) FROM Products GROUP BY product_type_code
+SELECT product_type_code FROM Products GROUP BY product_type_code HAVING COUNT(*) >= 2;
+SELECT DISTINCT payment_method_code FROM Customers
+SELECT product_id, product_type_code FROM Products ORDER BY product_name
+SELECT product_type_code FROM Products GROUP BY product_type_code ORDER BY count(*) ASC LIMIT 1
+SELECT T1.customer_id, T1.customer_name, T1.customer_phone, T1.customer_email FROM Customers AS T1 JOIN Customer_Orders AS T2 ON T1.customer_id = T2.customer_id GROUP BY T1.customer_id, T1.customer_name, T1.customer_phone, T1.customer_email ORDER BY COUNT(T2.order_id) DESC LIMIT 1;
+SELECT order_status_code FROM Customer_Orders GROUP BY order_status_code ORDER BY COUNT(*) DESC LIMIT 1
+SELECT count(*) FROM Customers WHERE customer_id NOT IN (SELECT customer_id FROM Customer_Orders)
+SELECT T1.Name, T2.Name FROM building AS T1 JOIN region AS T2 ON T1.Region_ID = T2.Region_ID
+SELECT T1.Name FROM region AS T1 JOIN building AS T2 ON T1.Region_ID  =  T2.Region_ID GROUP BY T1.Region_ID HAVING count(*)  >  1
+SELECT T1.Address, T2.Name FROM building AS T1 JOIN region AS T2 ON T1.Region_ID = T2.Region_ID
+SELECT Completed_Year, COUNT(*) FROM building GROUP BY Completed_Year
+SELECT Name FROM region WHERE Region_ID NOT IN (SELECT Region_ID FROM building)
+SELECT T1.Service_Details FROM Services AS T1 JOIN Customers_and_Services AS T2 ON T1.Service_ID  =  T2.Service_ID GROUP BY T1.Service_ID HAVING count(*)  >  3
+SELECT T1.Customer_Details FROM Customers AS T1 JOIN Customers_and_Services AS T2 ON T1.Customer_ID = T2.Customer_ID GROUP BY T1.Customer_ID ORDER BY count(T2.Service_ID) DESC LIMIT 1
+SELECT DISTINCT T1.Customer_Details FROM Customers AS T1 JOIN Customers_and_Services AS T2 ON T1.Customer_ID = T2.Customer_ID WHERE T2.Service_ID = (     SELECT Service_ID     FROM Customers_and_Services     GROUP BY Service_ID     ORDER BY COUNT(Customer_ID) ASC     LIMIT 1 );
+SELECT T1.Service_Details FROM Services AS T1 JOIN Customers_and_Services AS T2 ON T1.Service_ID  =  T2.Service_ID JOIN Customers AS T3 ON T2.Customer_ID  =  T3.Customer_ID WHERE T3.Customer_Details  =  'Hardy Kutch' UNION SELECT T1.Service_Details FROM Services AS T1 JOIN Customer_Interactions AS T2 ON T1.Service_ID  =  T2.Service_ID WHERE T2.Services_and_Channels_Details  =  'good'
+SELECT DISTINCT T1.Service_Details FROM Services AS T1 INNER JOIN Customer_Interactions AS T2 ON T1.Service_ID  =  T2.Service_ID INNER JOIN Channels AS T3 ON T2.Channel_ID  =  T3.Channel_ID WHERE T3.Channel_Details  =  '15 ij'
+SELECT count(*) FROM Integration_Platform WHERE Integration_Platform_Details = 'Success'
+SELECT T1.Service_Details FROM Services AS T1 JOIN Customers_and_Services AS T2 ON T1.Service_ID = T2.Service_ID WHERE T2.Customers_and_Services_Details = 'Unsatisfied'
+SELECT DISTINCT Type_of_powertrain FROM Vehicles
+SELECT Type_of_powertrain, COUNT(*) FROM Vehicles GROUP BY Type_of_powertrain
+SELECT T1.name FROM Vehicles AS T1 JOIN Renting_history AS T2 ON T1.id  =  T2.vehicles_id GROUP BY T1.id ORDER BY sum(T2.total_hours) DESC
+SELECT T1.name FROM Discount AS T1 JOIN Renting_history AS T2 ON T1.id = T2.discount_id GROUP BY T2.discount_id ORDER BY COUNT(*) DESC LIMIT 1
+SELECT bio_data FROM Students WHERE student_id NOT IN (SELECT student_id FROM Detention) AND student_id NOT IN (SELECT student_id FROM Student_Loans)
+SELECT T1.teacher_details, T1.teacher_id FROM Teachers AS T1 JOIN Classes AS T2 ON T1.teacher_id = T2.teacher_id GROUP BY T1.teacher_id ORDER BY count(*) DESC LIMIT 1
+SELECT T1.bio_data, T3.address_type_description FROM Students AS T1 JOIN Students_Addresses AS T2 ON T1.student_id = T2.student_id JOIN Ref_Address_Types AS T3 ON T2.address_type_code = T3.address_type_code
+SELECT T1.bio_data, T2.date_of_transcript FROM Students AS T1 JOIN Transcripts AS T2 ON T1.student_id = T2.student_id
+SELECT T1.achievement_details, T2.achievement_type_description FROM Achievements AS T1 JOIN Ref_Achievement_Type AS T2 ON T1.achievement_type_code = T2.achievement_type_code
+SELECT bio_data FROM Students WHERE student_details LIKE '%Suite%'
+SELECT T1.detention_type_code, T2.detention_type_description FROM Detention AS T1 JOIN Ref_Detention_Type AS T2 ON T1.detention_type_code = T2.detention_type_code GROUP BY T1.detention_type_code ORDER BY COUNT(*) ASC LIMIT 1;
+SELECT MIN(date_of_loan) FROM Student_Loans
+SELECT T1.bio_data FROM Students AS T1 JOIN Student_Loans AS T2 ON T1.student_id = T2.student_id ORDER BY T2.amount_of_loan ASC LIMIT 1
+SELECT T1.student_id, T1.bio_data, COUNT(T2.class_id) FROM Students AS T1 LEFT JOIN Classes AS T2 ON T1.student_id = T2.student_id GROUP BY T1.student_id, T1.bio_data
+SELECT count(*) FROM Client
+SELECT Name, Address FROM Client ORDER BY Name ASC;
+SELECT T1.IdOrder, T2.Name FROM Orders AS T1 INNER JOIN Client AS T2 ON T1.IdClient = T2.IdClient
+SELECT T1.Name, COUNT(T2.ISBN) FROM Author AS T1 JOIN Author_Book AS T2 ON T1.idAuthor = T2.Author GROUP BY T1.idAuthor, T1.Name
+SELECT T1.ISBN, SUM(T1.amount) FROM Books_Order AS T1 GROUP BY T1.ISBN
+SELECT DISTINCT Client.Name  FROM Client  JOIN Orders ON Client.IdClient = Orders.IdClient
+SELECT DISTINCT Client.Name  FROM Client  JOIN Orders ON Client.IdClient = Orders.IdClient
+SELECT T1.Name, SUM(T3.amount) FROM Client AS T1 INNER JOIN Orders AS T2 ON T1.IdClient = T2.IdClient INNER JOIN Books_Order AS T3 ON T2.IdOrder = T3.IdOrder GROUP BY T1.IdClient, T1.Name
+SELECT max(SalePrice), min(SalePrice) FROM Book
+SELECT Title FROM Book WHERE SalePrice = (SELECT MIN(SalePrice) FROM Book);
+SELECT T1.Title FROM Book AS T1 JOIN Author_Book AS T2 ON T1.ISBN = T2.ISBN JOIN Author AS T3 ON T2.Author = T3.idAuthor WHERE T3.Name = 'Plato' AND T1.SalePrice < (SELECT AVG(SalePrice) FROM Book)
+SELECT T1.Title FROM Book AS T1 JOIN Author_Book AS T2 ON T1.ISBN = T2.ISBN JOIN Author AS T3 ON T2.Author = T3.idAuthor WHERE T3.Name = 'Plato' AND T1.SalePrice < (SELECT AVG(SalePrice) FROM Book)
+SELECT T1.Title FROM Book AS T1 JOIN Author_Book AS T2 ON T1.ISBN = T2.ISBN JOIN Author AS T3 ON T2.Author = T3.idAuthor WHERE T3.Name LIKE '%Plato%'
+SELECT T1.Title FROM Book AS T1 JOIN Author_Book AS T2 ON T1.ISBN = T2.ISBN JOIN Author AS T3 ON T2.Author = T3.idAuthor WHERE T3.Name LIKE '%Plato%'
+SELECT DISTINCT T1.Name FROM Client AS T1 JOIN Orders AS T2 ON T1.IdClient = T2.IdClient JOIN Books_Order AS T3 ON T2.IdOrder = T3.IdOrder JOIN Book AS T4 ON T3.ISBN = T4.ISBN WHERE T4.Title = 'Pride and Prejudice'
+SELECT T1.Title, T2.Rating FROM book AS T1 JOIN review AS T2 ON T1.Book_ID = T2.Book_ID
+SELECT T1.Rating FROM review AS T1 JOIN book AS T2 ON T1.Book_ID = T2.Book_ID ORDER BY T2.Chapters DESC LIMIT 1
+SELECT T1.Title FROM book AS T1 JOIN review AS T2 ON T1.Book_ID = T2.Book_ID ORDER BY T2.Rank ASC LIMIT 1
+SELECT Type FROM book GROUP BY Type ORDER BY COUNT(*) DESC LIMIT 1
+SELECT count(*) FROM customer
+SELECT Nationality, COUNT(*) FROM customer GROUP BY Nationality
+SELECT avg(T1.Age) FROM member AS T1 JOIN club_leader AS T2 ON T1.Member_ID = T2.Member_ID
+SELECT Collecrtion_Subset_Details FROM Collection_Subsets WHERE Collection_Subset_Name = 'Top collection'
+SELECT Document_Subset_Name FROM Document_Subsets
+SELECT Owner FROM Document_Objects WHERE Description = 'Braeden Collection'
+SELECT Parent_Document_Object_ID, COUNT(*)  FROM Document_Objects  WHERE Parent_Document_Object_ID IS NOT NULL  GROUP BY Parent_Document_Object_ID
+SELECT Document_Object_ID, count(*) FROM Document_Subset_Members GROUP BY Document_Object_ID HAVING count(*) BETWEEN 2 AND 4
+SELECT count(T1.Collection_ID), T1.Document_Object_ID FROM Documents_in_Collections AS T1 GROUP BY T1.Document_Object_ID
+SELECT
+SELECT T3.Collection_Subset_Name  FROM Collections AS T1  JOIN Collection_Subset_Members AS T2 ON T1.Collection_ID = T2.Collection_ID  JOIN Collection_Subsets AS T3 ON T2.Collection_Subset_ID = T3.Collection_Subset_ID  WHERE T1.Collection_Name = 'Best'
+SELECT T1.id, T1.name FROM songs AS T1 JOIN performance_score AS T2 ON T1.id = T2.songs_id GROUP BY T1.id, T1.name ORDER BY count(T2.participant_id) DESC LIMIT 1
+SELECT count(*) FROM songs WHERE id NOT IN (SELECT songs_id FROM performance_score);
+SELECT T1.name, T1.popularity FROM participants AS T1 JOIN performance_score AS T2 ON T1.id = T2.participant_id JOIN songs AS T3 ON T2.songs_id = T3.id WHERE T3.language = 'Croatian' INTERSECT SELECT T1.name, T1.popularity FROM participants AS T1 JOIN performance_score AS T2 ON T1.id = T2.participant_id JOIN songs AS T3 ON T2.songs_id = T3.id WHERE T3.language = 'English'
+SELECT T1.original_artist FROM songs AS T1 INNER JOIN performance_score AS T2 ON T1.id = T2.songs_id WHERE T2.rhythm_tempo > 5 ORDER BY T2.voice_sound_quality DESC
+SELECT DISTINCT state FROM City
+SELECT count(DISTINCT country) FROM City
+SELECT city_name, city_code, state, country FROM City
+SELECT country, COUNT(city_code) FROM City GROUP BY country
+SELECT state FROM City GROUP BY state ORDER BY count(*) DESC LIMIT 1
+SELECT T2.state FROM Student AS T1 JOIN City AS T2 ON T1.city_code = T2.city_code GROUP BY T2.state HAVING COUNT(*) > 5
+SELECT avg(distance), min(distance), max(distance) FROM Direct_distance
+SELECT city1_code, city2_code FROM Direct_distance ORDER BY distance DESC LIMIT 1
+SELECT T1.city_name FROM City AS T1 JOIN Direct_distance AS T2 ON T1.city_code = T2.city2_code WHERE T2.city1_code = 'BOS' ORDER BY T2.distance DESC LIMIT 1
+SELECT DISTINCT bid FROM Reserves
+SELECT sid FROM Sailors WHERE age <> (SELECT MIN(age) FROM Sailors)
+SELECT sid FROM Sailors WHERE sid NOT IN (SELECT sid FROM Reserves)
+SELECT DISTINCT Sailors.name, Sailors.sid FROM Sailors JOIN Reserves ON Sailors.sid = Reserves.sid WHERE Sailors.rating > 2
+SELECT DISTINCT Sailors.name, Sailors.sid FROM Sailors JOIN Reserves ON Sailors.sid = Reserves.sid WHERE Sailors.rating >= 3
+SELECT bid, COUNT(*)  FROM Reserves  WHERE bid > 50  GROUP BY bid
+SELECT T1.rating, AVG(T1.age) FROM Sailors AS T1 JOIN Reserves AS T2 ON T1.sid = T2.sid JOIN Boats AS T3 ON T2.bid = T3.bid WHERE T3.color = 'red' GROUP BY T1.rating
+SELECT T1.rating, AVG(T1.age) FROM Sailors AS T1 JOIN Reserves AS T2 ON T1.sid = T2.sid JOIN Boats AS T3 ON T2.bid = T3.bid WHERE T3.color = 'red' GROUP BY T1.rating
+SELECT MAX(rating) FROM Sailors
+SELECT DISTINCT Sailors.name  FROM Sailors  JOIN Reserves ON Sailors.sid = Reserves.sid  JOIN Boats ON Reserves.bid = Boats.bid  WHERE Boats.name = 'Melon'
+SELECT name, age FROM Sailors ORDER BY rating DESC;
+SELECT Model FROM headphone ORDER BY Price DESC LIMIT 1
+SELECT Model, Class, Construction FROM headphone ORDER BY Price ASC LIMIT 1;
+SELECT Construction, AVG(Price) FROM headphone GROUP BY Construction
+SELECT Name FROM store ORDER BY Date_Opened
+SELECT T1.Name, SUM(T2.Quantity) FROM store AS T1 JOIN stock AS T2 ON T1.Store_ID = T2.Store_ID GROUP BY T1.Store_ID ORDER BY SUM(T2.Quantity) DESC LIMIT 1
+SELECT Model FROM headphone WHERE Headphone_ID NOT IN (SELECT Headphone_ID FROM stock)
+SELECT count(*) FROM Paper
+SELECT count(T1.paper_id) FROM Paper AS T1 INNER JOIN Author_list AS T2 ON T1.paper_id = T2.paper_id INNER JOIN Affiliation AS T3 ON T2.affiliation_id = T3.affiliation_id WHERE T3.name = 'Columbia University' AND T1.year = 2009
+SELECT DISTINCT venue FROM Paper ORDER BY year
+SELECT T1.title, T1.paper_id FROM Paper AS T1 INNER JOIN Author_list AS T2 ON T1.paper_id = T2.paper_id INNER JOIN Affiliation AS T3 ON T2.affiliation_id = T3.affiliation_id WHERE T3.name = 'Harvard University'
+SELECT T1.title, T1.paper_id FROM Paper AS T1 INNER JOIN Author_list AS T2 ON T1.paper_id = T2.paper_id INNER JOIN Author AS T3 ON T2.author_id = T3.author_id WHERE T3.name = 'Mckeown' AND T1.paper_id NOT IN (SELECT T4.paper_id FROM Author_list AS T4 INNER JOIN Author AS T5 ON T4.author_id = T5.author_id WHERE T5.name = 'Rambow')
+SELECT T1.title, T1.paper_id FROM Paper AS T1 JOIN Author_list AS T2 ON T1.paper_id = T2.paper_id JOIN Author AS T3 ON T2.author_id = T3.author_id WHERE T3.name = 'Mckeown, Kathleen' OR T3.name = 'Rambow, Owen'
+SELECT count(*) FROM Citation WHERE cited_paper_id = 'A00-1002'
+SELECT T1.title FROM Paper AS T1 JOIN Citation AS T2 ON T1.paper_id  =  T2.paper_id GROUP BY T2.paper_id ORDER BY count(T2.cited_paper_id) DESC LIMIT 1
+SELECT T1.title, COUNT(*) FROM Paper AS T1 INNER JOIN Citation AS T2 ON T1.paper_id = T2.cited_paper_id GROUP BY T2.cited_paper_id ORDER BY COUNT(*) DESC LIMIT 10
+SELECT T1.name FROM Author AS T1 JOIN Author_list AS T2 ON T1.author_id = T2.author_id JOIN Paper AS T3 ON T2.paper_id = T3.paper_id WHERE T3.year = 2009 GROUP BY T1.author_id, T1.name ORDER BY count(T3.paper_id) DESC LIMIT 1
+SELECT Year, COUNT(*) FROM conference GROUP BY Year
+SELECT Institution_Name, Location FROM institution ORDER BY Founded DESC LIMIT 1
+SELECT T1.Institution_Name, COUNT(T2.staff_ID) FROM institution AS T1 LEFT JOIN staff AS T2 ON T1.Institution_ID = T2.Institution_ID WHERE T1.Founded > 1800 GROUP BY T1.Institution_ID, T1.Institution_Name
+SELECT Institution_Name FROM institution WHERE Institution_ID NOT IN (SELECT Institution_ID FROM staff WHERE Institution_ID IS NOT NULL)
+SELECT pilot_name FROM PilotSkills WHERE age < (SELECT AVG(age) FROM PilotSkills) ORDER BY age;
+SELECT count(DISTINCT location) FROM Hangar;
+SELECT count(pilot_name) FROM PilotSkills WHERE age > 40
+SELECT count(plane_name) FROM PilotSkills WHERE pilot_name = 'Smith'
+SELECT pilot_name FROM PilotSkills WHERE age BETWEEN 30 AND 40 ORDER BY age ASC;
+SELECT count(pilot_name) FROM PilotSkills WHERE age > 40 OR age < 30
+SELECT plane_name, AVG(age) FROM PilotSkills GROUP BY plane_name
+SELECT T2.location, COUNT(T1.pilot_name), AVG(T1.age) FROM PilotSkills AS T1 JOIN Hangar AS T2 ON T1.plane_name = T2.plane_name GROUP BY T2.location
+SELECT T1.plane_name, COUNT(T1.pilot_name) FROM PilotSkills AS T1 GROUP BY T1.plane_name HAVING AVG(T1.age) < 35
+SELECT count(*) FROM PilotSkills WHERE age < (SELECT min(age) FROM PilotSkills WHERE plane_name = 'F-14 Fighter')
+SELECT count(pilot_name) FROM PilotSkills WHERE age < (SELECT min(age) FROM PilotSkills WHERE plane_name = 'F-14 Fighter')
+SELECT Name, Speach_title FROM spokesman
+SELECT T1.Name FROM district AS T1 JOIN spokesman_district AS T2 ON T1.District_ID = T2.District_ID GROUP BY T1.District_ID HAVING count(*) > 1
+SELECT medium FROM Paintings WHERE paintingID = 80
+SELECT DISTINCT T1.birthYear FROM Artists AS T1 JOIN Sculptures AS T2 ON T1.artistID = T2.sculptorID WHERE T2.year > 1920
+SELECT T1.width_mm FROM Paintings AS T1 INNER JOIN Artists AS T2 ON T1.painterID = T2.artistID WHERE T2.birthYear < 1850
+SELECT Artists.birthYear FROM Artists JOIN Paintings ON Artists.artistID = Paintings.painterID WHERE Paintings.year = 1884 AND Paintings.mediumOn = 'canvas'
+SELECT T1.birthYear FROM Artists AS T1 JOIN Paintings AS T2 ON T1.artistID = T2.painterID WHERE T2.year = 1884
+SELECT count(DISTINCT location) FROM Paintings WHERE year < 1900
+SELECT DISTINCT T1.artistID FROM Artists AS T1 JOIN Paintings AS T2 ON T1.artistID = T2.painterID WHERE T2.medium = 'oil' AND T2.location = 'Gallery 240'
+SELECT DISTINCT T1.paintingID FROM Paintings AS T1 JOIN Paintings AS T2 WHERE T2.location = 'Gallery 240' AND T1.year < T2.year
+SELECT DISTINCT title FROM Paintings ORDER BY title ASC;
+SELECT year, MAX(height_mm), MAX(width_mm) FROM Paintings GROUP BY year
+SELECT    Artists.fname,    Artists.lname,    AVG(Paintings.height_mm),    AVG(Paintings.width_mm)  FROM Paintings  JOIN Artists ON Paintings.painterID = Artists.artistID  GROUP BY Artists.artistID, Artists.fname, Artists.lname  ORDER BY Artists.lname, Artists.fname;
+SELECT Winning_driver, Winning_team FROM race ORDER BY Winning_team ASC;
+SELECT Winning_driver FROM race WHERE Pole_Position != 'Junior Strous'
+SELECT count(DISTINCT Engine) FROM driver WHERE Age > 30 OR Age < 20
+SELECT Driver_Name FROM driver WHERE Constructor != 'Bugatti'
+SELECT Engine FROM driver GROUP BY Engine ORDER BY count(*) DESC LIMIT 1
+SELECT Engine FROM driver GROUP BY Engine HAVING COUNT(*) >= 2
+SELECT Driver_Name FROM driver WHERE Driver_ID NOT IN (SELECT Driver_ID FROM race WHERE Driver_ID IS NOT NULL)
+SELECT T1.Driver_Name FROM driver AS T1 EXCEPT SELECT T1.Driver_Name FROM driver AS T1 JOIN race AS T2 ON T1.Driver_ID = T2.Driver_ID WHERE T2.Pole_Position = 'James Hinchcliffe'
+SELECT count(id) FROM languages
+SELECT T1.name FROM languages AS T1 INNER JOIN official_languages AS T2 ON T1.id = T2.language_id GROUP BY T1.id HAVING count(T2.country_id) >= 2
+SELECT AVG(T1.overall_score) FROM countries AS T1 INNER JOIN official_languages AS T2 ON T1.id = T2.country_id INNER JOIN languages AS T3 ON T2.language_id = T3.id WHERE T3.name = 'English'
+SELECT T1.name FROM languages AS T1 JOIN official_languages AS T2 ON T1.id = T2.language_id GROUP BY T1.name ORDER BY count(T2.country_id) DESC LIMIT 3
+SELECT T1.name  FROM languages AS T1 JOIN official_languages AS T2 ON T1.id = T2.language_id JOIN countries AS T3 ON T2.country_id = T3.id WHERE T3.overall_score > 95  INTERSECT  SELECT T1.name  FROM languages AS T1 JOIN official_languages AS T2 ON T1.id = T2.language_id JOIN countries AS T3 ON T2.country_id = T3.id WHERE T3.overall_score < 90
+SELECT T1.county_state_province FROM Addresses AS T1 JOIN Properties AS T2 ON T1.address_id = T2.property_address_id
+SELECT T1.feature_name, T1.feature_description FROM Features AS T1 JOIN Property_Features AS T2 ON T1.feature_id = T2.feature_id GROUP BY T1.feature_id, T1.feature_name, T1.feature_description ORDER BY count(*) DESC LIMIT 1;
+SELECT property_id, vendor_requested_price FROM Properties ORDER BY vendor_requested_price ASC LIMIT 1
+SELECT MAX(search_datetime) FROM User_Searches
+SELECT count(*) FROM User_Searches AS T1 JOIN Users AS T2 ON T1.user_id = T2.user_id WHERE T2.is_buyer = '1'
+SELECT count(DISTINCT property_id) FROM Property_Features GROUP BY property_id HAVING count(*) >= 2
+SELECT SUM(T1.price_max) FROM Properties AS T1 INNER JOIN Users AS T2 ON T1.owner_user_id = T2.user_id INNER JOIN Ref_User_Categories AS T3 ON T2.user_category_code = T3.user_category_code WHERE T3.user_category_description = 'Single Mother' OR T3.user_category_description = 'Student'
+SELECT T1.property_type_code, T2.property_type_description FROM Properties AS T1 JOIN Ref_Property_Types AS T2 ON T1.property_type_code = T2.property_type_code GROUP BY T1.property_type_code, T2.property_type_description ORDER BY COUNT(*) DESC LIMIT 1;
+SELECT T1.first_name, T1.middle_name, T1.last_name FROM Users AS T1 JOIN Properties AS T2 ON T1.user_id = T2.owner_user_id WHERE T1.user_address_id = T2.property_address_id
+SELECT avg(price) FROM bike WHERE material = 'Carbon CC'
+SELECT T1.name, COUNT(T2.bike_id) FROM cyclist AS T1 JOIN cyclists_own_bikes AS T2 ON T1.id = T2.cyclist_id GROUP BY T1.id ORDER BY T1.id
+SELECT DISTINCT T1.CustomerId  FROM receipts AS T1  JOIN items AS T2 ON T1.ReceiptNumber = T2.Receipt  JOIN goods AS T3 ON T2.Item = T3.Id  WHERE T3.Food = 'Cake' AND T3.Flavor = 'Lemon'
+SELECT T1.Food, COUNT(DISTINCT T3.CustomerId) FROM goods AS T1 JOIN items AS T2 ON T1.Id = T2.Item JOIN receipts AS T3 ON T2.Receipt = T3.ReceiptNumber GROUP BY T1.Food
+SELECT T1.LastName FROM customers AS T1 JOIN receipts AS T2 ON T1.Id = T2.CustomerId GROUP BY T1.Id HAVING count(*) > 10
+SELECT DISTINCT Flavor FROM goods WHERE Food = 'Croissant'
+SELECT Food, COUNT(*) FROM goods GROUP BY Food
+SELECT DISTINCT T1.Id  FROM goods AS T1  WHERE T1.Price < (   SELECT MAX(T2.Price)    FROM goods AS T2    WHERE T2.Food = 'Tart' )
+SELECT DISTINCT T1.ReceiptNumber  FROM receipts AS T1 LEFT JOIN items AS T2 ON T1.ReceiptNumber = T2.Receipt LEFT JOIN goods AS T3 ON T2.Item = T3.Id WHERE (T3.Flavor = 'Apple' AND T3.Food = 'Pie') OR T1.CustomerId = 12
+SELECT ReceiptNumber, Date FROM receipts WHERE Date = (SELECT MAX(Date) FROM receipts)
+SELECT DISTINCT t1.ReceiptNumber  FROM receipts AS t1 LEFT JOIN items AS t2 ON t1.ReceiptNumber = t2.Receipt LEFT JOIN goods AS t3 ON t2.Item = t3.Id WHERE t1.Date = (SELECT MIN(Date) FROM receipts)     OR t3.Price > 10.0
+SELECT AVG(Price) FROM goods WHERE Flavor = 'Blackberry' OR Flavor = 'Blueberry'
+SELECT Flavor, max(Price), min(Price), avg(Price) FROM goods GROUP BY Flavor ORDER BY Flavor
+SELECT T1.FirstName, T1.LastName, COUNT(T2.ReceiptNumber) FROM customers AS T1 JOIN receipts AS T2 ON T1.Id = T2.CustomerId GROUP BY T1.Id ORDER BY COUNT(T2.ReceiptNumber) DESC LIMIT 1
+SELECT Id FROM goods WHERE Food = 'Cake' AND Price >= (SELECT AVG(Price) FROM goods WHERE Food = 'Tart')
+SELECT Id, Flavor, Food FROM goods ORDER BY Price
+SELECT Id, Flavor FROM goods WHERE Food = 'Cake' ORDER BY Flavor;
+SELECT T1.Flavor || ' ' || T1.Food FROM goods AS T1 JOIN items AS T2 ON T1.Id = T2.Item GROUP BY T2.Item ORDER BY count(*) DESC LIMIT 3
+SELECT T1.CustomerId FROM receipts AS T1 JOIN items AS T2 ON T1.ReceiptNumber = T2.Receipt JOIN goods AS T3 ON T2.Item = T3.Id GROUP BY T1.CustomerId HAVING SUM(T3.Price) > 150
+SELECT Make, COUNT(*) FROM driver WHERE CAST(Points AS INTEGER) > 150 GROUP BY Make
+SELECT Manager, Sponsor FROM team ORDER BY Car_Owner
+SELECT T1.Driver, T2.Country FROM driver AS T1 JOIN country AS T2 ON T1.Country = T2.Country_Id
+SELECT avg(T1.Age) FROM driver AS T1 JOIN country AS T2 ON T1.Country  =  T2.Country_Id WHERE T2.Official_native_language  =  'English'
+SELECT Make FROM driver GROUP BY Make ORDER BY count(*) DESC LIMIT 1
+SELECT Team FROM team WHERE Team_ID NOT IN (SELECT Team_ID FROM team_driver)
+SELECT Country FROM country WHERE Country_Id NOT IN (SELECT DISTINCT Country FROM driver WHERE Country IS NOT NULL)
+SELECT T1.Manager, T1.Sponsor  FROM team AS T1 JOIN team_driver AS T2 ON T1.Team_ID = T2.Team_ID GROUP BY T1.Team_ID ORDER BY COUNT(T2.Driver_ID) DESC LIMIT 1;
+SELECT count(*) FROM institution
+SELECT MAX(Enrollment), MIN(Enrollment) FROM institution
+SELECT Affiliation, COUNT(*) FROM institution GROUP BY Affiliation
+SELECT Founded, COUNT(*) FROM institution GROUP BY Founded HAVING COUNT(*) > 1
+SELECT count(DISTINCT Province) FROM institution
+SELECT avg(Capacity), sum(Capacity) FROM Warehouses
+SELECT Contents, AVG(Value), MAX(Value) FROM Boxes GROUP BY Contents;
+SELECT Contents FROM Boxes ORDER BY Value DESC LIMIT 1
+SELECT DISTINCT Contents FROM Boxes;
+SELECT DISTINCT Location FROM Warehouses
+SELECT DISTINCT w.Location FROM Warehouses w JOIN Boxes b ON w.Code = b.Warehouse WHERE b.Contents IN ('Rocks', 'Scissors') GROUP BY w.Code, w.Location HAVING COUNT(DISTINCT b.Contents) = 2;
+SELECT DISTINCT Contents  FROM Boxes  WHERE Value > (SELECT AVG(Value) FROM Boxes);
+SELECT T1.Warehouse, AVG(T1.Value)  FROM Boxes AS T1  GROUP BY T1.Warehouse  HAVING AVG(T1.Value) > 150
+SELECT Warehouse, count(*) FROM Boxes GROUP BY Warehouse
+SELECT Boxes.Code  FROM Boxes  JOIN Warehouses ON Boxes.Warehouse = Warehouses.Code  WHERE Warehouses.Location = 'Chicago';
+SELECT T2.Location, COUNT(T1.Code) FROM Boxes AS T1 JOIN Warehouses AS T2 ON T1.Warehouse = T2.Code GROUP BY T2.Code
+SELECT T2.Location, COUNT(DISTINCT T1.Contents)  FROM Boxes AS T1  JOIN Warehouses AS T2 ON T1.Warehouse = T2.Code  GROUP BY T2.Code, T2.Location
+SELECT SUM(Boxes.Value) FROM Boxes JOIN Warehouses ON Boxes.Warehouse = Warehouses.Code WHERE Warehouses.Location != 'Chicago';
+SELECT SUM(Boxes.Value) FROM Boxes JOIN Warehouses ON Boxes.Warehouse = Warehouses.Code WHERE Warehouses.Location != 'Chicago';
+SELECT University_Name, City, State FROM university ORDER BY University_Name ASC;
+SELECT T1.Rank, T2.Major_Name FROM major_ranking AS T1 JOIN major AS T2 ON T1.Major_ID  =  T2.Major_ID JOIN university AS T3 ON T1.University_ID  =  T3.University_ID WHERE T3.University_Name  =  'Augustana College'
+SELECT T1.University_Name FROM university AS T1 JOIN major_ranking AS T2 ON T1.University_ID = T2.University_ID WHERE T2.Rank = 1 GROUP BY T1.University_ID ORDER BY COUNT(*) DESC LIMIT 1
+SELECT T1.University_Name, T2.Rank FROM university AS T1 JOIN overall_ranking AS T2 ON T1.University_ID = T2.University_ID WHERE T1.State = 'Wisconsin'
+SELECT State FROM university WHERE Enrollment < 3000 GROUP BY State HAVING count(*) > 2
+SELECT T1.Title FROM Movies AS T1 JOIN MovieTheaters AS T2 ON T1.Code = T2.Movie WHERE T2.Name = 'Odeon'
+SELECT T1.Title FROM Movies AS T1 JOIN MovieTheaters AS T2 ON T1.Code  =  T2.Movie WHERE T2.Name  =  'Odeon'
+SELECT count(*) FROM Movies WHERE Rating = 'G'
+SELECT count(Movie) FROM MovieTheaters;
+SELECT T1.Title FROM Movies AS T1 JOIN MovieTheaters AS T2 ON T1.Code = T2.Movie WHERE T2.Name = 'Odeon' INTERSECT SELECT T1.Title FROM Movies AS T1 JOIN MovieTheaters AS T2 ON T1.Code = T2.Movie WHERE T2.Name = 'Imperial'
+SELECT
+SELECT Name FROM MovieTheaters WHERE Movie IS NULL;
+SELECT T2.Name FROM Package AS T1 JOIN Client AS T2 ON T1.Recipient = T2.AccountNumber ORDER BY T1.Weight DESC LIMIT 1
+SELECT Position FROM Employee WHERE Name = 'Amy Wong'
+SELECT Salary, Position FROM Employee WHERE Name = 'Turanga Leela'
+SELECT T1.PackageNumber FROM Package AS T1 JOIN Client AS T2 ON T1.Sender = T2.AccountNumber WHERE T2.Name = 'Leo Wong'
+SELECT count(*)  FROM Package  JOIN Client AS SenderClient ON Package.Sender = SenderClient.AccountNumber JOIN Client AS RecipientClient ON Package.Recipient = RecipientClient.AccountNumber WHERE SenderClient.Name = 'Ogden Wernstrom' AND RecipientClient.Name = 'Leo Wong';
+SELECT PackageNumber, Weight FROM Package ORDER BY Weight ASC LIMIT 3
+SELECT Coordinates FROM Planet WHERE Name = 'Mars'
+SELECT T1.ShipmentID FROM Shipment AS T1 JOIN Employee AS T2 ON T1.Manager = T2.EmployeeID WHERE T2.Name = 'Phillip J. Fry'
+SELECT Date FROM Shipment
+SELECT Planet.Name  FROM Shipment  JOIN Planet ON Shipment.Planet = Planet.PlanetID  GROUP BY Shipment.Planet  ORDER BY COUNT(Shipment.ShipmentID) DESC  LIMIT 1
+SELECT count(T1.ShipmentID), T2.Name FROM Shipment AS T1 JOIN Employee AS T2 ON T1.Manager = T2.EmployeeID GROUP BY T1.Manager
+SELECT T2.Name, SUM(T1.Weight) FROM Package AS T1 JOIN Shipment AS T3 ON T1.Shipment = T3.ShipmentID JOIN Planet AS T2 ON T3.Planet = T2.PlanetID GROUP BY T2.PlanetID
+SELECT T1.Name FROM Planet AS T1 JOIN Shipment AS T2 ON T1.PlanetID = T2.Planet JOIN Package AS T3 ON T2.ShipmentID = T3.Shipment GROUP BY T1.PlanetID, T1.Name HAVING SUM(T3.Weight) > 30
+SELECT Name FROM Employee WHERE EmployeeID NOT IN (SELECT Employee FROM Has_Clearance JOIN Planet ON Has_Clearance.Planet = Planet.PlanetID WHERE Planet.Name = 'Mars')
+SELECT T1.Name FROM Planet AS T1 JOIN Has_Clearance AS T2 ON T1.PlanetID = T2.Planet GROUP BY T1.PlanetID, T1.Name HAVING COUNT(T2.Employee) = 1
+SELECT Title, Developers FROM game ORDER BY Units_sold_Millions DESC
+SELECT Player_name FROM player ORDER BY Player_name ASC
+SELECT T1.Player_name, T1.Rank_of_the_year FROM player AS T1 INNER JOIN game_player AS T2 ON T1.Player_ID  =  T2.Player_ID INNER JOIN game AS T3 ON T2.Game_ID  =  T3.Game_ID WHERE T3.Title  =  'Super Mario World'
+SELECT avg(T1.Units_sold_Millions) FROM game AS T1 JOIN game_player AS T2 ON T1.Game_ID  =  T2.Game_ID JOIN player AS T3 ON T2.Player_ID  =  T3.Player_ID WHERE T3.Position  =  'Guard'
+SELECT T1.Title FROM game AS T1 JOIN platform AS T2 ON T1.Platform_ID = T2.Platform_ID WHERE T2.Market_district = 'Asia' OR T2.Market_district = 'USA'
+SELECT Franchise FROM game GROUP BY Franchise ORDER BY count(*) DESC LIMIT 1
+SELECT Player_name FROM player WHERE Player_ID NOT IN (SELECT Player_ID FROM game_player)
+SELECT Title FROM game WHERE Game_ID NOT IN (   SELECT gp.Game_ID FROM game_player gp JOIN player p ON gp.Player_ID = p.Player_ID WHERE p.Position = 'Guard' )
+SELECT Name FROM press ORDER BY Year_Profits_billion DESC
+SELECT Name FROM press WHERE Year_Profits_billion > 15 OR Month_Profits_billion > 1
+SELECT count(*) FROM author WHERE Age < 30
+SELECT Title FROM book ORDER BY Release_date DESC
+SELECT Title, Release_date FROM book ORDER BY CAST(Sale_Amount AS REAL) DESC LIMIT 5
+SELECT Name, Age FROM author WHERE Author_ID NOT IN (SELECT Author_ID FROM book)
+SELECT T1.Name, SUM(CAST(T2.Sale_Amount AS REAL)) FROM press AS T1 JOIN book AS T2 ON T1.Press_ID = T2.Press_ID GROUP BY T1.Press_ID
+SELECT author_name FROM Documents GROUP BY author_name HAVING count(*) >= 2
+SELECT T1.process_name FROM Business_Processes AS T1 JOIN Business_Processes AS T2 ON T1.process_id = T2.next_process_id WHERE T2.process_id = 9
+SELECT count(*) FROM Staff_in_Processes WHERE document_id = 0 AND process_id = 9
+SELECT count(DISTINCT staff_role_code) FROM Staff_in_Processes WHERE staff_id = 3
+SELECT count(*) FROM Agencies
+SELECT T1.agency_id, T1.agency_details  FROM Agencies AS T1  JOIN Clients AS T2 ON T1.agency_id = T2.agency_id  GROUP BY T1.agency_id, T1.agency_details  ORDER BY COUNT(T2.client_id) DESC  LIMIT 1;
+SELECT sic_code, count(*) FROM Clients GROUP BY sic_code
+SELECT DISTINCT Agencies.agency_id, Agencies.agency_details  FROM Agencies  JOIN Clients ON Agencies.agency_id = Clients.agency_id;
+SELECT DISTINCT T1.agency_id, T1.agency_details  FROM Agencies AS T1  JOIN Clients AS T2 ON T1.agency_id = T2.agency_id
+SELECT count(*) FROM Invoices
+SELECT count(invoice_id) FROM Invoices
+SELECT invoice_id, invoice_status, invoice_details FROM Invoices
+SELECT T1.client_id, count(T2.invoice_id) FROM Clients AS T1 JOIN Invoices AS T2 ON T1.client_id = T2.client_id GROUP BY T1.client_id
+SELECT invoice_status, count(*) FROM Invoices GROUP BY invoice_status
+SELECT count(*) FROM Payments
+SELECT count(*) FROM Payments
+SELECT T1.invoice_id, T1.invoice_status, T1.invoice_details  FROM Invoices AS T1  JOIN Payments AS T2 ON T1.invoice_id = T2.invoice_id  GROUP BY T1.invoice_id, T1.invoice_status, T1.invoice_details  ORDER BY COUNT(T2.payment_id) DESC  LIMIT 1;
+SELECT count(staff_id) FROM Staff
+SELECT T1.agency_id ,  COUNT(T2.staff_id) FROM Agencies AS T1 JOIN Staff AS T2 ON T1.agency_id  =  T2.agency_id GROUP BY T1.agency_id
+SELECT meeting_outcome, COUNT(*)  FROM Meetings  GROUP BY meeting_outcome
+SELECT staff_id FROM Staff_in_Meetings GROUP BY staff_id ORDER BY COUNT(meeting_id) ASC LIMIT 1;
+SELECT count(DISTINCT staff_id) FROM Staff_in_Meetings;
+SELECT DISTINCT T1.staff_id, T1.staff_details FROM Staff AS T1 JOIN Staff_in_Meetings AS T2 ON T1.staff_id = T2.staff_id WHERE T1.staff_details LIKE '%s%'

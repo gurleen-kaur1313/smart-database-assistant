@@ -8,6 +8,8 @@ Two prompt versions are kept so the final evaluation can compare them on held-ou
           model also dropped cancelled orders from plain counts);
         * explicit relative-date conventions with worked examples (H06);
         * tie handling and "share" definitions spelled out (E11, H10);
+        * NOT from dev failures: the snapshot/summary-table rule, added while the enterprise trap
+          tables were being planned (disclosed in docs/final_report.md);
         * optional <clarify> reply for genuinely ambiguous questions (only when allow_clarify=True,
           i.e. in the chat UI; evaluation runs keep it off so every answerable item gets SQL).
 """

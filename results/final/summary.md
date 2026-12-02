@@ -49,7 +49,21 @@ Main model: `gemini-3.5-flash-lite`. Reference date for relative dates: 2026-11-
 
 ## Spider 1.0 (official metrics)
 
-(no Spider runs yet)
+| Split | Configuration | n | official EX [95% CI] | test-suite (TS) | easy | medium | hard | extra | relaxed EX | official script EX* | prompt tokens | LLM calls/q |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| dev | Final system (RAG) (gemini-3.5-flash-lite, r1) | 200 | 85.5% [80–90] | 78.0% | 95.8% | 90.7% | 91.2% | 50.0% | 84.5% | 85.5% | 866 | 1.00 |
+| dev | Full schema (baseline) (gemini-3.5-flash-lite, r1) | 200 | 86.0% [81–90] | 79.5% | 95.8% | 90.7% | 91.2% | 53.1% | 85.0% | 86.0% | 978 | 1.00 |
+| test | Final system (RAG) (gemini-3.5-flash-lite, r1) | 300 | 87.0% [83–90] | – | 93.8% | 90.8% | 84.6% | 72.0% | 86.0% | 87.0% | 768 | 1.02 |
+| test | Full schema (baseline) (gemini-3.5-flash-lite, r1) | 300 | 87.3% [83–91] | – | 93.8% | 90.8% | 84.6% | 74.0% | 87.0% | 87.3% | 838 | 1.01 |
+
+\* the unmodified official `evaluation.py` rewrites the substring "value" to "1" in predictions; our official EX applies the same official comparison (`eval_exec_match`) per question without that rewrite.
+
+## Paired tests, Spider
+
+| Split | Comparison | n | only A correct | only B correct | exact McNemar p |
+|---|---|---|---|---|---|
+| dev200 | Final system (RAG) (A) vs Full schema (baseline) (B) | 200 | 0 | 1 | 1.000 |
+| test300 | Final system (RAG) (A) vs Full schema (baseline) (B) | 300 | 2 | 3 | 1.000 |
 
 ## Retrieval over all 206 Spider databases pooled (~1,000 real tables)
 
@@ -100,7 +114,13 @@ Main model: `gemini-3.5-flash-lite`. Reference date for relative dates: 2026-11-
 
 ## Failure categories (automatic, repeat 1)
 
-(run `python -m eval.error_analysis`)
+| Run | retrieval_miss | overlap_table | wrong_tables | wrong_rows | wrong_values | refused | invalid_sql | unsafe_answer | extra_columns |
+|---|---|---|---|---|---|---|---|---|---|
+| test__ecommerce15__final__gemini-3.5-flash-lite__r1 | 1 | 0 | 3 | 0 | 2 | 0 | 0 | 0 | 17 |
+| test__ecommerce15__full__gemini-3.5-flash-lite__r1 | 0 | 0 | 4 | 1 | 3 | 0 | 0 | 0 | 14 |
+| test__ecommerce15__m3__gemini-3.5-flash-lite__r1 | 2 | 0 | 3 | 0 | 6 | 0 | 0 | 0 | 15 |
+| test__ecommerce15__topk__gemini-3.5-flash-lite__r1 | 3 | 0 | 2 | 0 | 2 | 4 | 0 | 0 | 12 |
+| test__enterprise235__final__gemini-3.5-flash-lite__r1 | 1 | 2 | 4 | 0 | 1 | 0 | 0 | 0 | 13 |
 
 ## Model comparison
 

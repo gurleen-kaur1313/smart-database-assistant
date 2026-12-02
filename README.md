@@ -60,7 +60,9 @@ make final-report               # failure categories, review sheets, all tables
 ```
 
 * **Held-out discipline.** The 63 Milestone 3 questions are the dev set. Configurations in `eval/configs.py` were
-  frozen before any LLM run on the test or enterprise questions; do not tune on those sets. A changed method gets
+  frozen before any LLM run on the test or enterprise questions; do not tune on those sets. Those questions were
+  written by an AI assistant that knew the method (see Limitations in `docs/final_report.md`), so **Spider is the
+  main accuracy result** and the synthetic sets are secondary. A changed method gets
   a new configuration name and is reported as post-hoc.
 * **Resumable.** LLM responses are cached in `$SDA_CACHE_DIR/llm_cache.sqlite`. If a run stops (e.g. the Gemini
   free-tier daily quota), run the same target again; only missing calls are made. `--repeat r` makes fresh calls.

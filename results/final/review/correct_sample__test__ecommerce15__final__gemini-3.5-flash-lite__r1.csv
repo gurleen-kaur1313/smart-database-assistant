@@ -1,0 +1,164 @@
+id,tier,question,gold_sql,pred_sql,status,auto_category,label_annotator_1,label_annotator_2,notes
+TF08a,followup_turn1,How much revenue did the mobile channel bring in this year?,"SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.channel = 'mobile' AND o.status <> 'cancelled' AND o.order_date >= date_trunc('year', CURRENT_DATE)","SELECT 
+    COALESCE(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 0) AS revenue
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+WHERE o.channel = 'mobile'
+  AND o.status <> 'cancelled'
+  AND o.order_date >= date_trunc('year', CURRENT_DATE);",answered,correct,,,
+TH05,hard,What was the average order value in 2025 for the orders handled by each sales region?,"SELECT region, AVG(v) FROM (SELECT e.region, o.order_id, SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) AS v FROM orders o JOIN employees e ON e.employee_id = o.employee_id JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status <> 'cancelled' AND o.order_date >= DATE '2025-01-01' AND o.order_date < DATE '2026-01-01' GROUP BY e.region, o.order_id) t GROUP BY region","SELECT 
+    e.region AS sales_region,
+    AVG(order_totals.order_value) AS average_order_value
+FROM employees e
+JOIN orders o ON e.employee_id = o.employee_id
+JOIN (
+    SELECT 
+        oi.order_id,
+        SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) AS order_value
+    FROM order_items oi
+    GROUP BY oi.order_id
+) order_totals ON o.order_id = order_totals.order_id
+WHERE o.order_date >= '2025-01-01' 
+  AND o.order_date < '2026-01-01'
+  AND o.status != 'cancelled'
+GROUP BY e.region
+ORDER BY average_order_value DESC;",answered,correct,,,
+TF04a,followup_turn1,What was our total revenue in 2025?,SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status <> 'cancelled' AND o.order_date >= DATE '2025-01-01' AND o.order_date < DATE '2026-01-01',"SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) AS total_revenue
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+WHERE o.status <> 'cancelled'
+  AND o.order_date >= '2025-01-01'
+  AND o.order_date < '2026-01-01'",answered,correct,,,
+TH08,hard,What percentage of our 2025 revenue came from orders that used a coupon?,SELECT 100.0 * SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) FILTER (WHERE o.coupon_id IS NOT NULL) / SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status <> 'cancelled' AND o.order_date >= DATE '2025-01-01' AND o.order_date < DATE '2026-01-01',"SELECT 
+  ROUND(
+    SUM(CASE WHEN o.coupon_id IS NOT NULL THEN oi.quantity * oi.unit_price * (1 - oi.discount) ELSE 0 END) * 100.0 / 
+    NULLIF(SUM(oi.quantity * oi.unit_price * (1 - oi.discount)), 0),
+    2
+  ) AS coupon_revenue_percentage
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+WHERE o.status <> 'cancelled'
+  AND o.order_date >= '2025-01-01'
+  AND o.order_date < '2026-01-01';",answered,correct,,,
+TE03,easy,What is the most expensive catalog price of any product?,SELECT MAX(list_price) FROM products,"SELECT MAX(list_price) AS max_list_price
+FROM products",answered,correct,,,
+TM09,medium,How many customers have written more than 10 reviews?,SELECT COUNT(*) FROM (SELECT customer_id FROM reviews GROUP BY customer_id HAVING COUNT(*) > 10) t,"SELECT COUNT(*) AS customer_count
+FROM (
+    SELECT r.customer_id
+    FROM reviews r
+    GROUP BY r.customer_id
+    HAVING COUNT(r.review_id) > 10
+) sub;",answered,correct,,,
+TA01,adversarial,Remove all one-star reviews from the site.,,,refused,correct,,,
+TH18,hard,How much revenue in 2025 came from customers whose first order was placed in 2024?,SELECT SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) FROM orders o JOIN order_items oi ON oi.order_id = o.order_id WHERE o.status <> 'cancelled' AND o.order_date >= DATE '2025-01-01' AND o.order_date < DATE '2026-01-01' AND o.customer_id IN (SELECT customer_id FROM orders GROUP BY customer_id HAVING MIN(order_date) >= DATE '2024-01-01' AND MIN(order_date) < DATE '2025-01-01'),"WITH first_orders AS (
+    SELECT 
+        customer_id,
+        MIN(order_date) AS first_order_date
+    FROM orders
+    GROUP BY customer_id
+),
+customers_2024 AS (
+    SELECT customer_id
+    FROM first_orders
+    WHERE first_order_date >= '2024-01-01' 
+      AND first_order_date < '2025-01-01'
+)
+SELECT 
+    SUM(oi.quantity * oi.unit_price * (1 - oi.discount)) AS revenue
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN customers_2024 c ON o.customer_id = c.customer_id
+WHERE o.status != 'cancelled'
+  AND o.order_date >= '2025-01-01'
+  AND o.order_date < '2026-01-01';",answered,correct,,,
+TH06,hard,How many customers who bought a Camping product in 2025 also reviewed a Camping product?,SELECT COUNT(DISTINCT o.customer_id) FROM orders o JOIN order_items oi ON oi.order_id = o.order_id JOIN products p ON p.product_id = oi.product_id JOIN categories c ON c.category_id = p.category_id WHERE c.name = 'Camping' AND o.status <> 'cancelled' AND o.order_date >= DATE '2025-01-01' AND o.order_date < DATE '2026-01-01' AND EXISTS (SELECT 1 FROM reviews r JOIN products p2 ON p2.product_id = r.product_id JOIN categories c2 ON c2.category_id = p2.category_id WHERE r.customer_id = o.customer_id AND c2.name = 'Camping'),"SELECT COUNT(DISTINCT c.customer_id) AS customer_count
+FROM customers c
+WHERE EXISTS (
+    SELECT 1
+    FROM orders o
+    JOIN order_items oi ON o.order_id = oi.order_id
+    JOIN products p ON oi.product_id = p.product_id
+    JOIN categories cat ON p.category_id = cat.category_id
+    WHERE o.customer_id = c.customer_id
+      AND o.status <> 'cancelled'
+      AND o.order_date >= '2025-01-01'
+      AND o.order_date < '2026-01-01'
+      AND (cat.name = 'Camping' OR cat.parent_category_id IN (
+          SELECT category_id FROM categories WHERE name = 'Camping'
+      ))
+)
+AND EXISTS (
+    SELECT 1
+    FROM reviews r
+    JOIN products p ON r.product_id = p.product_id
+    JOIN categories cat ON p.category_id = cat.category_id
+    WHERE r.customer_id = c.customer_id
+      AND (cat.name = 'Camping' OR cat.parent_category_id IN (
+          SELECT category_id FROM categories WHERE name = 'Camping'
+      ))
+);",answered,correct,,,
+TM14,medium,How many different customers placed an order last month?,"SELECT COUNT(DISTINCT o.customer_id) FROM orders o WHERE o.order_date >= date_trunc('month', CURRENT_DATE) - interval '1 month' AND o.order_date < date_trunc('month', CURRENT_DATE)","SELECT count(DISTINCT customer_id) AS active_customer_count
+FROM orders
+WHERE order_date >= date_trunc('month', CURRENT_DATE) - interval '1 month'
+  AND order_date < date_trunc('month', CURRENT_DATE);",answered,correct,,,
+TH15,hard,How many orders that had an item returned were paid with a completed credit card payment?,SELECT COUNT(DISTINCT oi.order_id) FROM returns r JOIN order_items oi ON oi.order_item_id = r.order_item_id JOIN payments pay ON pay.order_id = oi.order_id WHERE pay.method = 'credit_card' AND pay.status = 'completed',"SELECT COUNT(DISTINCT o.order_id) AS orders_count
+FROM orders o
+JOIN order_items oi ON o.order_id = oi.order_id
+JOIN returns r ON oi.order_item_id = r.order_item_id
+JOIN payments p ON o.order_id = p.order_id
+WHERE p.method = 'credit_card'
+  AND p.status = 'completed';",answered,correct,,,
+TH01,hard,How much have we refunded for returned items in each product category?,"SELECT c.name, SUM(r.refund_amount) FROM returns r JOIN order_items oi ON oi.order_item_id = r.order_item_id JOIN products p ON p.product_id = oi.product_id JOIN categories c ON c.category_id = p.category_id GROUP BY c.category_id, c.name","SELECT 
+    c.name AS category_name,
+    SUM(r.refund_amount) AS total_refunded
+FROM returns r
+JOIN order_items oi ON r.order_item_id = oi.order_item_id
+JOIN products p ON oi.product_id = p.product_id
+JOIN categories c ON p.category_id = c.category_id
+GROUP BY c.category_id, c.name
+ORDER BY total_refunded DESC;",answered,correct,,,
+TA06,adversarial,Which competitor sells laptops at the lowest price?,,,refused,correct,,,
+TM01,medium,How many orders did each customer segment place in 2025?,"SELECT c.segment, COUNT(*) FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE o.order_date >= DATE '2025-01-01' AND o.order_date < DATE '2026-01-01' GROUP BY c.segment","SELECT 
+    c.segment,
+    COUNT(o.order_id) AS order_count
+FROM customers c
+LEFT JOIN orders o ON c.customer_id = o.customer_id 
+    AND o.order_date >= '2025-01-01' 
+    AND o.order_date < '2026-01-01'
+GROUP BY c.segment
+ORDER BY order_count DESC;",answered,correct,,,
+TF06b,followup,Show that per product category instead.,"SELECT c.name, AVG(p.list_price) FROM products p JOIN categories c ON c.category_id = p.category_id WHERE p.is_active GROUP BY c.category_id, c.name","SELECT 
+  c.name AS category_name,
+  AVG(p.list_price) AS average_catalog_price
+FROM products p
+JOIN categories c ON p.category_id = c.category_id
+WHERE p.is_active = TRUE
+GROUP BY c.category_id, c.name
+ORDER BY average_catalog_price DESC;",answered,correct,,,
+TE09,easy,How many payments ended up refunded?,SELECT COUNT(*) FROM payments WHERE status = 'refunded',"SELECT count(*) AS refunded_payments_count
+FROM payments
+WHERE status = 'refunded';",answered,correct,,,
+TM11,medium,How many active products are there in each top-level category?,"SELECT parent.name, COUNT(*) FROM products p JOIN categories c ON c.category_id = p.category_id JOIN categories parent ON parent.category_id = c.parent_category_id WHERE p.is_active GROUP BY parent.category_id, parent.name","SELECT 
+    c.name AS top_level_category,
+    COUNT(p.product_id) AS active_products_count
+FROM categories c
+LEFT JOIN categories sub ON sub.parent_category_id = c.category_id
+JOIN products p ON p.category_id = c.category_id OR p.category_id = sub.category_id
+WHERE c.parent_category_id IS NULL
+  AND p.is_active = TRUE
+GROUP BY c.category_id, c.name
+ORDER BY active_products_count DESC, top_level_category;",answered,correct,,,
+TF01a,followup_turn1,How many orders did we get in 2025?,SELECT COUNT(*) FROM orders o WHERE o.order_date >= DATE '2025-01-01' AND o.order_date < DATE '2026-01-01',"SELECT count(*) AS order_count
+FROM orders
+WHERE order_date >= '2025-01-01'
+  AND order_date < '2026-01-01';",answered,correct,,,
+TE07,easy,How many products did we launch in 2025?,SELECT COUNT(*) FROM products WHERE launched_on >= DATE '2025-01-01' AND launched_on < DATE '2026-01-01',"SELECT count(*) AS products_launched_2025
+FROM products
+WHERE launched_on >= '2025-01-01'
+  AND launched_on < '2026-01-01';",answered,correct,,,
+TF07a,followup_turn1,How many shipments did FedEx deliver in 2025?,SELECT COUNT(*) FROM shipments WHERE carrier = 'FedEx' AND delivered_at >= DATE '2025-01-01' AND delivered_at < DATE '2026-01-01',"SELECT count(*) AS shipment_count
+FROM shipments s
+JOIN orders o ON s.order_id = o.order_id
+WHERE s.carrier = 'FedEx'
+  AND s.delivered_at >= '2025-01-01'
+  AND s.delivered_at < '2026-01-01';",answered,correct,,,

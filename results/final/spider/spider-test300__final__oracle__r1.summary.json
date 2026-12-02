@@ -15,7 +15,7 @@
       "join_recall_first_context": 1.0,
       "avg_input_tokens": 0.0,
       "llm_calls_per_question": 1.0,
-      "avg_latency_ms": 8.21973359794356
+      "avg_latency_ms": 7.419977077515796
     },
     "easy": {
       "n": 65,
@@ -25,7 +25,7 @@
       "join_recall_first_context": 1.0,
       "avg_input_tokens": 0.0,
       "llm_calls_per_question": 1.0,
-      "avg_latency_ms": 5.931121172705809
+      "avg_latency_ms": 5.391020553473097
     },
     "medium": {
       "n": 120,
@@ -35,7 +35,7 @@
       "join_recall_first_context": 1.0,
       "avg_input_tokens": 0.0,
       "llm_calls_per_question": 1.0,
-      "avg_latency_ms": 7.507334393449128
+      "avg_latency_ms": 6.380488508633182
     },
     "hard": {
       "n": 65,
@@ -45,7 +45,7 @@
       "join_recall_first_context": 1.0,
       "avg_input_tokens": 0.0,
       "llm_calls_per_question": 1.0,
-      "avg_latency_ms": 7.959789026062936
+      "avg_latency_ms": 7.606808987195389
     },
     "extra": {
       "n": 50,
@@ -55,7 +55,7 @@
       "join_recall_first_context": 1.0,
       "avg_input_tokens": 0.0,
       "llm_calls_per_question": 1.0,
-      "avg_latency_ms": 13.242615784984082
+      "avg_latency_ms": 12.309511641506106
     }
   },
   "official_report": "spider-test300__final__oracle__r1.official.txt",

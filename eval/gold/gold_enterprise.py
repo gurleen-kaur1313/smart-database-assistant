@@ -1,6 +1,8 @@
 """HELD-OUT questions for the 235-table enterprise database (data/enterprise.py) -> gold_enterprise.jsonl.
 
-Written together with the enterprise database and never used to tune the method (test split only).
+Written by an AI assistant (Claude) together with the enterprise database; no LLM run on them was used for
+tuning. Caveat: prompt v2's rule about stale snapshot/summary tables was written while these traps were being
+planned, so the trap questions are not cleanly held out from the v2 prompt.
 Three kinds of question:
   trap      -- the answer lives in the core tables, but an overlap table (a stale snapshot, a gross-sales
                roll-up, a second address table) looks like a plausible source and gives a wrong answer;
