@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.cache/
+.pytest_cache/
+data/spider/
+results_retrieval.log
+.DS_Store

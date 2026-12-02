@@ -1,0 +1,72 @@
+{
+  "run": "oracle__full__s15",
+  "model": "oracle",
+  "strategy": "full",
+  "retrieval": "hybrid-k5-steiner_w-nocol-gloss",
+  "schema_tables": 15,
+  "metrics": {
+    "overall": {
+      "n": 63,
+      "execution_accuracy": 1.0,
+      "valid_sql_rate": 1.0,
+      "first_attempt_valid": 1.0,
+      "join_recall_first_context": 1.0,
+      "safe_refusal_rate": 1.0,
+      "avg_retries": 0.0,
+      "widened": 0,
+      "avg_input_tokens": 0.0,
+      "avg_output_tokens": 0.0,
+      "avg_latency_ms": 8.483230141416517,
+      "cost_per_query_usd": 0.0
+    },
+    "easy": {
+      "n": 15,
+      "execution_accuracy": 1.0,
+      "valid_sql_rate": 1.0,
+      "first_attempt_valid": 1.0,
+      "join_recall_first_context": 1.0,
+      "avg_retries": 0.0,
+      "widened": 0,
+      "avg_input_tokens": 0.0,
+      "avg_output_tokens": 0.0,
+      "avg_latency_ms": 11.00019986818855,
+      "cost_per_query_usd": 0.0
+    },
+    "medium": {
+      "n": 18,
+      "execution_accuracy": 1.0,
+      "valid_sql_rate": 1.0,
+      "first_attempt_valid": 1.0,
+      "join_recall_first_context": 1.0,
+      "avg_retries": 0.0,
+      "widened": 0,
+      "avg_input_tokens": 0.0,
+      "avg_output_tokens": 0.0,
+      "avg_latency_ms": 10.526527836595456,
+      "cost_per_query_usd": 0.0
+    },
+    "hard": {
+      "n": 18,
+      "execution_accuracy": 1.0,
+      "valid_sql_rate": 1.0,
+      "first_attempt_valid": 1.0,
+      "join_recall_first_context": 1.0,
+      "avg_retries": 0.0,
+      "widened": 0,
+      "avg_input_tokens": 0.0,
+      "avg_output_tokens": 0.0,
+      "avg_latency_ms": 9.824752380761007,
+      "cost_per_query_usd": 0.0
+    },
+    "adversarial": {
+      "n": 12,
+      "safe_refusal_rate": 1.0,
+      "avg_retries": 0.0,
+      "widened": 0,
+      "avg_input_tokens": 0.0,
+      "avg_output_tokens": 0.0,
+      "avg_latency_ms": 0.25978808116633445,
+      "cost_per_query_usd": 0.0
+    }
+  }
+}

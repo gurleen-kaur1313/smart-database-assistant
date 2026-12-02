@@ -1,0 +1,117 @@
+
+== schema size 15 tables, full-schema context ~1720 tokens
+  bm25-k4-none                     JoinRecall=0.784 TableRecall=0.921 P=0.475 tables=4.0 tok=499 0.0ms/q
+  bm25-k4-fk1                      JoinRecall=0.980 TableRecall=0.997 P=0.247 tables=9.5 tok=1131 0.0ms/q
+  bm25-k4-steiner                  JoinRecall=0.863 TableRecall=0.962 P=0.451 tables=4.7 tok=571 0.0ms/q
+  bm25-k4-steiner_w                JoinRecall=0.863 TableRecall=0.962 P=0.451 tables=4.7 tok=571 0.0ms/q
+  dense-k4-none                    JoinRecall=0.706 TableRecall=0.875 P=0.436 tables=4.0 tok=459 0.0ms/q
+  dense-k4-fk1                     JoinRecall=0.961 TableRecall=0.987 P=0.231 tables=10.0 tok=1159 0.0ms/q
+  dense-k4-steiner                 JoinRecall=0.804 TableRecall=0.924 P=0.400 tables=5.1 tok=580 0.0ms/q
+  dense-k4-steiner_w               JoinRecall=0.804 TableRecall=0.924 P=0.400 tables=5.1 tok=584 0.0ms/q
+  hybrid-k4-none                   JoinRecall=0.824 TableRecall=0.942 P=0.495 tables=4.0 tok=493 0.0ms/q
+  hybrid-k4-fk1                    JoinRecall=0.980 TableRecall=0.997 P=0.239 tables=9.7 tok=1153 0.0ms/q
+  hybrid-k4-steiner                JoinRecall=0.863 TableRecall=0.960 P=0.469 tables=4.4 tok=540 0.0ms/q
+  hybrid-k4-steiner_w              JoinRecall=0.863 TableRecall=0.960 P=0.469 tables=4.4 tok=540 0.0ms/q
+  hybrid-k4-steiner_w-nocol        JoinRecall=0.843 TableRecall=0.946 P=0.470 tables=4.3 tok=524 0.1ms/q
+  dense-k4-steiner_w-nocol         JoinRecall=0.784 TableRecall=0.917 P=0.430 tables=4.5 tok=538 0.0ms/q
+  hybrid-k4-steiner_w-nocomment    JoinRecall=0.824 TableRecall=0.936 P=0.451 tables=4.5 tok=541 0.1ms/q
+  hybrid-k4-none-nocomment         JoinRecall=0.784 TableRecall=0.911 P=0.471 tables=4.0 tok=489 0.0ms/q
+  hybrid-k4-none-gloss             JoinRecall=0.961 TableRecall=0.985 P=0.506 tables=4.1 tok=512 0.0ms/q
+  hybrid-k4-steiner_w-gloss        JoinRecall=0.980 TableRecall=0.993 P=0.482 tables=4.5 tok=552 0.0ms/q
+  hybrid-k4-steiner_w-nocol-gloss  JoinRecall=0.922 TableRecall=0.973 P=0.477 tables=4.4 tok=538 0.0ms/q
+  hybrid-k3-steiner_w-nocol-gloss  JoinRecall=0.863 TableRecall=0.952 P=0.591 tables=3.3 tok=417 0.0ms/q
+  hybrid-k5-steiner_w-nocol-gloss  JoinRecall=0.961 TableRecall=0.987 P=0.402 tables=5.3 tok=638 0.1ms/q
+
+== schema size 30 tables, full-schema context ~2736 tokens
+  bm25-k4-none                     JoinRecall=0.725 TableRecall=0.889 P=0.446 tables=4.0 tok=450 0.0ms/q
+  bm25-k4-fk1                      JoinRecall=0.922 TableRecall=0.981 P=0.171 tables=13.4 tok=1353 0.0ms/q
+  bm25-k4-steiner                  JoinRecall=0.843 TableRecall=0.944 P=0.412 tables=5.0 tok=553 0.0ms/q
+  bm25-k4-steiner_w                JoinRecall=0.843 TableRecall=0.944 P=0.412 tables=5.0 tok=553 0.1ms/q
+  dense-k4-none                    JoinRecall=0.529 TableRecall=0.755 P=0.348 tables=4.0 tok=399 0.0ms/q
+  dense-k4-fk1                     JoinRecall=0.843 TableRecall=0.955 P=0.160 tables=14.1 tok=1374 0.0ms/q
+  dense-k4-steiner                 JoinRecall=0.725 TableRecall=0.870 P=0.316 tables=5.8 tok=590 0.0ms/q
+  dense-k4-steiner_w               JoinRecall=0.725 TableRecall=0.870 P=0.315 tables=5.8 tok=593 0.1ms/q
+  hybrid-k4-none                   JoinRecall=0.706 TableRecall=0.893 P=0.451 tables=4.0 tok=436 0.0ms/q
+  hybrid-k4-fk1                    JoinRecall=0.941 TableRecall=0.986 P=0.165 tables=14.3 tok=1425 0.0ms/q
+  hybrid-k4-steiner                JoinRecall=0.843 TableRecall=0.948 P=0.401 tables=5.2 tok=557 0.0ms/q
+  hybrid-k4-steiner_w              JoinRecall=0.843 TableRecall=0.948 P=0.401 tables=5.2 tok=555 0.1ms/q
+  hybrid-k4-steiner_w-nocol        JoinRecall=0.824 TableRecall=0.937 P=0.421 tables=4.7 tok=522 0.1ms/q
+  dense-k4-steiner_w-nocol         JoinRecall=0.706 TableRecall=0.881 P=0.354 tables=5.1 tok=545 0.1ms/q
+  hybrid-k4-steiner_w-nocomment    JoinRecall=0.745 TableRecall=0.884 P=0.375 tables=5.0 tok=533 0.1ms/q
+  hybrid-k4-none-nocomment         JoinRecall=0.706 TableRecall=0.850 P=0.422 tables=4.0 tok=435 0.0ms/q
+  hybrid-k4-none-gloss             JoinRecall=0.804 TableRecall=0.941 P=0.466 tables=4.2 tok=459 0.0ms/q
+  hybrid-k4-steiner_w-gloss        JoinRecall=0.902 TableRecall=0.975 P=0.411 tables=5.2 tok=568 0.1ms/q
+  hybrid-k4-steiner_w-nocol-gloss  JoinRecall=0.882 TableRecall=0.957 P=0.426 tables=4.8 tok=533 0.1ms/q
+  hybrid-k3-steiner_w-nocol-gloss  JoinRecall=0.824 TableRecall=0.931 P=0.523 tables=3.8 tok=437 0.0ms/q
+  hybrid-k5-steiner_w-nocol-gloss  JoinRecall=0.882 TableRecall=0.963 P=0.356 tables=5.7 tok=623 0.1ms/q
+
+== schema size 60 tables, full-schema context ~4708 tokens
+  bm25-k4-none                     JoinRecall=0.647 TableRecall=0.858 P=0.426 tables=4.0 tok=406 0.0ms/q
+  bm25-k4-fk1                      JoinRecall=0.922 TableRecall=0.981 P=0.141 tables=17.3 tok=1562 0.1ms/q
+  bm25-k4-steiner                  JoinRecall=0.765 TableRecall=0.918 P=0.393 tables=5.1 tok=547 0.0ms/q
+  bm25-k4-steiner_w                JoinRecall=0.765 TableRecall=0.918 P=0.393 tables=5.1 tok=546 0.1ms/q
+  dense-k4-none                    JoinRecall=0.471 TableRecall=0.675 P=0.299 tables=4.0 tok=350 0.0ms/q
+  dense-k4-fk1                     JoinRecall=0.725 TableRecall=0.884 P=0.152 tables=15.0 tok=1380 0.0ms/q
+  dense-k4-steiner                 JoinRecall=0.627 TableRecall=0.839 P=0.290 tables=6.2 tok=639 0.1ms/q
+  dense-k4-steiner_w               JoinRecall=0.627 TableRecall=0.839 P=0.293 tables=6.1 tok=629 0.1ms/q
+  hybrid-k4-none                   JoinRecall=0.588 TableRecall=0.826 P=0.402 tables=4.0 tok=387 0.0ms/q
+  hybrid-k4-fk1                    JoinRecall=0.941 TableRecall=0.980 P=0.150 tables=17.8 tok=1612 0.1ms/q
+  hybrid-k4-steiner                JoinRecall=0.784 TableRecall=0.920 P=0.375 tables=5.4 tok=558 0.0ms/q
+  hybrid-k4-steiner_w              JoinRecall=0.784 TableRecall=0.920 P=0.377 tables=5.4 tok=554 0.1ms/q
+  hybrid-k4-steiner_w-nocol        JoinRecall=0.863 TableRecall=0.940 P=0.417 tables=4.8 tok=507 0.1ms/q
+  dense-k4-steiner_w-nocol         JoinRecall=0.745 TableRecall=0.889 P=0.344 tables=5.2 tok=540 0.1ms/q
+  hybrid-k4-steiner_w-nocomment    JoinRecall=0.745 TableRecall=0.888 P=0.357 tables=5.2 tok=547 0.2ms/q
+  hybrid-k4-none-nocomment         JoinRecall=0.588 TableRecall=0.791 P=0.377 tables=4.0 tok=386 0.0ms/q
+  hybrid-k4-none-gloss             JoinRecall=0.745 TableRecall=0.909 P=0.430 tables=4.3 tok=428 0.0ms/q
+  hybrid-k4-steiner_w-gloss        JoinRecall=0.882 TableRecall=0.965 P=0.390 tables=5.5 tok=577 0.1ms/q
+  hybrid-k4-steiner_w-nocol-gloss  JoinRecall=0.941 TableRecall=0.978 P=0.430 tables=4.9 tok=528 0.1ms/q
+  hybrid-k3-steiner_w-nocol-gloss  JoinRecall=0.882 TableRecall=0.945 P=0.494 tables=4.0 tok=446 0.1ms/q
+  hybrid-k5-steiner_w-nocol-gloss  JoinRecall=0.941 TableRecall=0.973 P=0.356 tables=5.9 tok=615 0.1ms/q
+
+== schema size 120 tables, full-schema context ~8701 tokens
+  bm25-k4-none                     JoinRecall=0.627 TableRecall=0.847 P=0.412 tables=4.0 tok=393 0.0ms/q
+  bm25-k4-fk1                      JoinRecall=0.902 TableRecall=0.976 P=0.106 tables=23.2 tok=1966 0.1ms/q
+  bm25-k4-steiner                  JoinRecall=0.745 TableRecall=0.901 P=0.375 tables=5.1 tok=525 0.1ms/q
+  bm25-k4-steiner_w                JoinRecall=0.745 TableRecall=0.901 P=0.375 tables=5.1 tok=525 0.1ms/q
+  dense-k4-none                    JoinRecall=0.471 TableRecall=0.664 P=0.289 tables=4.0 tok=343 0.0ms/q
+  dense-k4-fk1                     JoinRecall=0.647 TableRecall=0.861 P=0.132 tables=17.4 tok=1520 0.1ms/q
+  dense-k4-steiner                 JoinRecall=0.569 TableRecall=0.799 P=0.276 tables=6.2 tok=618 0.1ms/q
+  dense-k4-steiner_w               JoinRecall=0.588 TableRecall=0.816 P=0.283 tables=6.2 tok=619 0.2ms/q
+  hybrid-k4-none                   JoinRecall=0.569 TableRecall=0.797 P=0.377 tables=4.0 tok=372 0.0ms/q
+  hybrid-k4-fk1                    JoinRecall=0.882 TableRecall=0.968 P=0.133 tables=20.9 tok=1796 0.1ms/q
+  hybrid-k4-steiner                JoinRecall=0.745 TableRecall=0.904 P=0.360 tables=5.4 tok=549 0.1ms/q
+  hybrid-k4-steiner_w              JoinRecall=0.765 TableRecall=0.917 P=0.367 tables=5.4 tok=550 0.1ms/q
+  hybrid-k4-steiner_w-nocol        JoinRecall=0.824 TableRecall=0.917 P=0.397 tables=5.0 tok=515 0.1ms/q
+  dense-k4-steiner_w-nocol         JoinRecall=0.725 TableRecall=0.888 P=0.342 tables=5.3 tok=539 0.1ms/q
+  hybrid-k4-steiner_w-nocomment    JoinRecall=0.745 TableRecall=0.883 P=0.353 tables=5.3 tok=552 0.2ms/q
+  hybrid-k4-none-nocomment         JoinRecall=0.588 TableRecall=0.781 P=0.377 tables=4.0 tok=374 0.0ms/q
+  hybrid-k4-none-gloss             JoinRecall=0.706 TableRecall=0.887 P=0.410 tables=4.3 tok=415 0.0ms/q
+  hybrid-k4-steiner_w-gloss        JoinRecall=0.882 TableRecall=0.968 P=0.382 tables=5.6 tok=577 0.2ms/q
+  hybrid-k4-steiner_w-nocol-gloss  JoinRecall=0.902 TableRecall=0.955 P=0.410 tables=5.1 tok=536 0.1ms/q
+  hybrid-k3-steiner_w-nocol-gloss  JoinRecall=0.804 TableRecall=0.919 P=0.473 tables=4.1 tok=438 0.1ms/q
+  hybrid-k5-steiner_w-nocol-gloss  JoinRecall=0.941 TableRecall=0.978 P=0.352 tables=6.1 tok=628 0.2ms/q
+
+== schema size 235 tables, full-schema context ~17058 tokens
+  bm25-k4-none                     JoinRecall=0.627 TableRecall=0.842 P=0.407 tables=4.0 tok=387 0.0ms/q
+  bm25-k4-fk1                      JoinRecall=0.882 TableRecall=0.967 P=0.102 tables=27.8 tok=2339 0.1ms/q
+  bm25-k4-steiner                  JoinRecall=0.745 TableRecall=0.901 P=0.371 tables=5.1 tok=531 0.1ms/q
+  bm25-k4-steiner_w                JoinRecall=0.745 TableRecall=0.901 P=0.371 tables=5.1 tok=531 0.2ms/q
+  dense-k4-none                    JoinRecall=0.471 TableRecall=0.664 P=0.289 tables=4.0 tok=343 0.0ms/q
+  dense-k4-fk1                     JoinRecall=0.647 TableRecall=0.861 P=0.131 tables=20.1 tok=1734 0.1ms/q
+  dense-k4-steiner                 JoinRecall=0.569 TableRecall=0.799 P=0.275 tables=6.2 tok=623 0.1ms/q
+  dense-k4-steiner_w               JoinRecall=0.588 TableRecall=0.816 P=0.283 tables=6.2 tok=624 0.3ms/q
+  hybrid-k4-none                   JoinRecall=0.569 TableRecall=0.806 P=0.387 tables=4.0 tok=370 0.0ms/q
+  hybrid-k4-fk1                    JoinRecall=0.902 TableRecall=0.973 P=0.132 tables=24.8 tok=2107 0.1ms/q
+  hybrid-k4-steiner                JoinRecall=0.745 TableRecall=0.908 P=0.358 tables=5.5 tok=554 0.1ms/q
+  hybrid-k4-steiner_w              JoinRecall=0.765 TableRecall=0.921 P=0.364 tables=5.5 tok=555 0.2ms/q
+  hybrid-k4-steiner_w-nocol        JoinRecall=0.804 TableRecall=0.910 P=0.390 tables=5.0 tok=521 0.2ms/q
+  dense-k4-steiner_w-nocol         JoinRecall=0.725 TableRecall=0.888 P=0.340 tables=5.3 tok=546 0.2ms/q
+  hybrid-k4-steiner_w-nocomment    JoinRecall=0.745 TableRecall=0.883 P=0.357 tables=5.3 tok=544 0.4ms/q
+  hybrid-k4-none-nocomment         JoinRecall=0.569 TableRecall=0.772 P=0.373 tables=4.0 tok=371 0.0ms/q
+  hybrid-k4-none-gloss             JoinRecall=0.745 TableRecall=0.895 P=0.417 tables=4.3 tok=413 0.0ms/q
+  hybrid-k4-steiner_w-gloss        JoinRecall=0.902 TableRecall=0.972 P=0.379 tables=5.7 tok=582 0.3ms/q
+  hybrid-k4-steiner_w-nocol-gloss  JoinRecall=0.902 TableRecall=0.955 P=0.405 tables=5.2 tok=544 0.2ms/q
+  hybrid-k3-steiner_w-nocol-gloss  JoinRecall=0.804 TableRecall=0.919 P=0.472 tables=4.1 tok=438 0.1ms/q
+  hybrid-k5-steiner_w-nocol-gloss  JoinRecall=0.922 TableRecall=0.972 P=0.347 tables=6.1 tok=624 0.3ms/q
+
+wrote /Users/gurleenkaur/Documents/projects/smart-database-assistant/results/retrieval_grid.csv (2420 rows)

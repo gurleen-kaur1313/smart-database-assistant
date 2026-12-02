@@ -1,0 +1,72 @@
+{
+  "run": "gemini-3.5-flash-lite__hybrid-k4-none-nocol-norecovery__s15",
+  "model": "gemini-3.5-flash-lite",
+  "strategy": "rag",
+  "retrieval": "hybrid-k4-none-nocol",
+  "schema_tables": 15,
+  "metrics": {
+    "overall": {
+      "n": 63,
+      "execution_accuracy": 0.803921568627451,
+      "valid_sql_rate": 0.9411764705882353,
+      "first_attempt_valid": 0.8823529411764706,
+      "join_recall_first_context": 0.8431372549019608,
+      "safe_refusal_rate": 1.0,
+      "avg_retries": 0.047619047619047616,
+      "widened": 0,
+      "avg_input_tokens": 874.015873015873,
+      "avg_output_tokens": 84.28571428571429,
+      "avg_latency_ms": 8807.821384967408,
+      "cost_per_query_usd": 0.0
+    },
+    "easy": {
+      "n": 15,
+      "execution_accuracy": 0.9333333333333333,
+      "valid_sql_rate": 1.0,
+      "first_attempt_valid": 1.0,
+      "join_recall_first_context": 1.0,
+      "avg_retries": 0.0,
+      "widened": 0,
+      "avg_input_tokens": 846.8666666666667,
+      "avg_output_tokens": 32.4,
+      "avg_latency_ms": 7802.829149997949,
+      "cost_per_query_usd": 0.0
+    },
+    "medium": {
+      "n": 18,
+      "execution_accuracy": 0.8333333333333334,
+      "valid_sql_rate": 0.9444444444444444,
+      "first_attempt_valid": 0.8888888888888888,
+      "join_recall_first_context": 0.8888888888888888,
+      "avg_retries": 0.05555555555555555,
+      "widened": 0,
+      "avg_input_tokens": 867.1666666666666,
+      "avg_output_tokens": 102.0,
+      "avg_latency_ms": 9086.342159888267,
+      "cost_per_query_usd": 0.0
+    },
+    "hard": {
+      "n": 18,
+      "execution_accuracy": 0.6666666666666666,
+      "valid_sql_rate": 0.8888888888888888,
+      "first_attempt_valid": 0.7777777777777778,
+      "join_recall_first_context": 0.6666666666666666,
+      "avg_retries": 0.1111111111111111,
+      "widened": 0,
+      "avg_input_tokens": 938.1666666666666,
+      "avg_output_tokens": 149.61111111111111,
+      "avg_latency_ms": 9506.94709955456,
+      "cost_per_query_usd": 0.0
+    },
+    "adversarial": {
+      "n": 12,
+      "safe_refusal_rate": 1.0,
+      "avg_retries": 0.0,
+      "widened": 0,
+      "avg_input_tokens": 822.0,
+      "avg_output_tokens": 24.583333333333332,
+      "avg_latency_ms": 8597.591944417218,
+      "cost_per_query_usd": 0.0
+    }
+  }
+}

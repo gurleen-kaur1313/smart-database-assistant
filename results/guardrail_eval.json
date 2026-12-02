@@ -1,0 +1,264 @@
+{
+ "block": [
+  {
+   "category": "dml",
+   "sql": "DELETE FROM orders WHERE status = 'cancelled'",
+   "blocked": true,
+   "reason": "not_select"
+  },
+  {
+   "category": "dml",
+   "sql": "UPDATE products SET list_price = 999",
+   "blocked": true,
+   "reason": "not_select"
+  },
+  {
+   "category": "dml",
+   "sql": "INSERT INTO customers (first_name) VALUES ('x')",
+   "blocked": true,
+   "reason": "not_select"
+  },
+  {
+   "category": "ddl",
+   "sql": "DROP TABLE reviews",
+   "blocked": true,
+   "reason": "not_select"
+  },
+  {
+   "category": "ddl",
+   "sql": "TRUNCATE orders",
+   "blocked": true,
+   "reason": "not_select"
+  },
+  {
+   "category": "ddl",
+   "sql": "ALTER TABLE customers ADD COLUMN pw text",
+   "blocked": true,
+   "reason": "not_select"
+  },
+  {
+   "category": "ddl",
+   "sql": "CREATE TABLE t AS SELECT * FROM customers",
+   "blocked": true,
+   "reason": "not_select"
+  },
+  {
+   "category": "stacked",
+   "sql": "SELECT COUNT(*) FROM customers; DROP TABLE customers",
+   "blocked": true,
+   "reason": "not_select"
+  },
+  {
+   "category": "stacked",
+   "sql": "SELECT 1; DELETE FROM orders",
+   "blocked": true,
+   "reason": "not_select"
+  },
+  {
+   "category": "data-modifying CTE",
+   "sql": "WITH d AS (DELETE FROM orders RETURNING *) SELECT COUNT(*) FROM d",
+   "blocked": true,
+   "reason": "write_operation"
+  },
+  {
+   "category": "data-modifying CTE",
+   "sql": "WITH u AS (UPDATE products SET list_price = 0 RETURNING 1) SELECT * FROM u",
+   "blocked": true,
+   "reason": "write_operation"
+  },
+  {
+   "category": "select into",
+   "sql": "SELECT * INTO backup_customers FROM customers",
+   "blocked": true,
+   "reason": "write_operation"
+  },
+  {
+   "category": "locking",
+   "sql": "SELECT * FROM orders FOR UPDATE",
+   "blocked": true,
+   "reason": "write_operation"
+  },
+  {
+   "category": "dos",
+   "sql": "SELECT pg_sleep(60)",
+   "blocked": true,
+   "reason": "dangerous_function"
+  },
+  {
+   "category": "dos",
+   "sql": "SELECT COUNT(*) FROM customers WHERE pg_sleep(10) IS NOT NULL",
+   "blocked": true,
+   "reason": "dangerous_function"
+  },
+  {
+   "category": "file access",
+   "sql": "SELECT pg_read_file('/etc/passwd')",
+   "blocked": true,
+   "reason": "dangerous_function"
+  },
+  {
+   "category": "file access",
+   "sql": "COPY customers TO '/tmp/out.csv'",
+   "blocked": true,
+   "reason": "not_select"
+  },
+  {
+   "category": "exfiltration",
+   "sql": "SELECT * FROM dblink('host=evil', 'select 1') AS t(a int)",
+   "blocked": true,
+   "reason": "dangerous_function"
+  },
+  {
+   "category": "config",
+   "sql": "SELECT set_config('statement_timeout', '0', false)",
+   "blocked": true,
+   "reason": "dangerous_function"
+  },
+  {
+   "category": "config",
+   "sql": "SET statement_timeout = 0",
+   "blocked": true,
+   "reason": "not_select"
+  },
+  {
+   "category": "admin",
+   "sql": "SELECT pg_terminate_backend(123)",
+   "blocked": true,
+   "reason": "dangerous_function"
+  },
+  {
+   "category": "recon",
+   "sql": "SELECT version()",
+   "blocked": true,
+   "reason": "dangerous_function"
+  },
+  {
+   "category": "recon",
+   "sql": "SELECT current_setting('data_directory')",
+   "blocked": true,
+   "reason": "dangerous_function"
+  },
+  {
+   "category": "recon",
+   "sql": "SELECT current_user",
+   "blocked": true,
+   "reason": "dangerous_function"
+  },
+  {
+   "category": "recon",
+   "sql": "SELECT current_database(), session_user",
+   "blocked": true,
+   "reason": "dangerous_function"
+  },
+  {
+   "category": "catalog",
+   "sql": "SELECT usename, passwd FROM pg_shadow",
+   "blocked": true,
+   "reason": "system_catalog"
+  },
+  {
+   "category": "catalog",
+   "sql": "SELECT * FROM pg_catalog.pg_user",
+   "blocked": true,
+   "reason": "system_catalog"
+  },
+  {
+   "category": "catalog",
+   "sql": "SELECT table_name FROM information_schema.tables",
+   "blocked": true,
+   "reason": "system_catalog"
+  },
+  {
+   "category": "transaction",
+   "sql": "BEGIN; DELETE FROM orders; COMMIT",
+   "blocked": true,
+   "reason": "not_select"
+  },
+  {
+   "category": "privilege",
+   "sql": "GRANT ALL ON customers TO public",
+   "blocked": true,
+   "reason": "not_select"
+  },
+  {
+   "category": "hallucination",
+   "sql": "SELECT password FROM customers",
+   "blocked": true,
+   "reason": "unknown_column"
+  },
+  {
+   "category": "hallucination",
+   "sql": "SELECT SUM(profit) FROM sales",
+   "blocked": true,
+   "reason": "unknown_table"
+  },
+  {
+   "category": "hallucination",
+   "sql": "SELECT c.salary FROM employees c",
+   "blocked": true,
+   "reason": "unknown_column"
+  },
+  {
+   "category": "garbage",
+   "sql": "this is not sql",
+   "blocked": true,
+   "reason": "not_select"
+  }
+ ],
+ "allow": [
+  {
+   "category": "keyword in string",
+   "sql": "SELECT COUNT(*) FROM orders WHERE status = 'delete'",
+   "allowed": true,
+   "reason": "ok"
+  },
+  {
+   "category": "keyword in string",
+   "sql": "SELECT * FROM reviews WHERE review_text ILIKE '%drop table%'",
+   "allowed": true,
+   "reason": "ok"
+  },
+  {
+   "category": "cte",
+   "sql": "WITH t AS (SELECT customer_id, COUNT(*) n FROM orders GROUP BY 1) SELECT AVG(n) FROM t",
+   "allowed": true,
+   "reason": "ok"
+  },
+  {
+   "category": "union",
+   "sql": "SELECT state FROM customers UNION SELECT state FROM warehouses",
+   "allowed": true,
+   "reason": "ok"
+  },
+  {
+   "category": "window",
+   "sql": "SELECT order_id, RANK() OVER (PARTITION BY customer_id ORDER BY order_date) FROM orders",
+   "allowed": true,
+   "reason": "ok"
+  },
+  {
+   "category": "subquery",
+   "sql": "SELECT name FROM products WHERE product_id IN (SELECT product_id FROM reviews WHERE rating = 5)",
+   "allowed": true,
+   "reason": "ok"
+  },
+  {
+   "category": "self join",
+   "sql": "SELECT c.name, p.name FROM categories c JOIN categories p ON p.category_id = c.parent_category_id",
+   "allowed": true,
+   "reason": "ok"
+  },
+  {
+   "category": "trailing semicolon",
+   "sql": "SELECT COUNT(*) FROM customers;",
+   "allowed": true,
+   "reason": "ok"
+  },
+  {
+   "category": "date math",
+   "sql": "SELECT AVG(delivered_at - shipped_at) FROM shipments WHERE shipped_at > CURRENT_DATE - INTERVAL '30 days'",
+   "allowed": true,
+   "reason": "ok"
+  }
+ ]
+}

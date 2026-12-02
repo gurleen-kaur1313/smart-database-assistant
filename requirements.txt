@@ -1,0 +1,9 @@
+anthropic>=2.10
+psycopg2-binary>=2.9
+sqlglot>=30.0
+fastembed>=0.5
+numpy>=2.0
+python-dotenv>=1.0
+streamlit>=1.40
+pytest>=8.0
+google-genai>=1.0

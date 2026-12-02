@@ -1,0 +1,72 @@
+{
+  "run": "oracle__hybrid-k5-steiner_w-nocol-gloss__s15",
+  "model": "oracle",
+  "strategy": "rag",
+  "retrieval": "hybrid-k5-steiner_w-nocol-gloss",
+  "schema_tables": 15,
+  "metrics": {
+    "overall": {
+      "n": 63,
+      "execution_accuracy": 1.0,
+      "valid_sql_rate": 1.0,
+      "first_attempt_valid": 1.0,
+      "join_recall_first_context": 0.9607843137254902,
+      "safe_refusal_rate": 1.0,
+      "avg_retries": 0.1746031746031746,
+      "widened": 11,
+      "avg_input_tokens": 0.0,
+      "avg_output_tokens": 0.0,
+      "avg_latency_ms": 33.12284790629905,
+      "cost_per_query_usd": 0.0
+    },
+    "easy": {
+      "n": 15,
+      "execution_accuracy": 1.0,
+      "valid_sql_rate": 1.0,
+      "first_attempt_valid": 1.0,
+      "join_recall_first_context": 1.0,
+      "avg_retries": 0.0,
+      "widened": 0,
+      "avg_input_tokens": 0.0,
+      "avg_output_tokens": 0.0,
+      "avg_latency_ms": 28.96948900112572,
+      "cost_per_query_usd": 0.0
+    },
+    "medium": {
+      "n": 18,
+      "execution_accuracy": 1.0,
+      "valid_sql_rate": 1.0,
+      "first_attempt_valid": 1.0,
+      "join_recall_first_context": 1.0,
+      "avg_retries": 0.0,
+      "widened": 0,
+      "avg_input_tokens": 0.0,
+      "avg_output_tokens": 0.0,
+      "avg_latency_ms": 37.437622723195496,
+      "cost_per_query_usd": 0.0
+    },
+    "hard": {
+      "n": 18,
+      "execution_accuracy": 1.0,
+      "valid_sql_rate": 1.0,
+      "first_attempt_valid": 1.0,
+      "join_recall_first_context": 0.8888888888888888,
+      "avg_retries": 0.0,
+      "widened": 0,
+      "avg_input_tokens": 0.0,
+      "avg_output_tokens": 0.0,
+      "avg_latency_ms": 39.15625705364315,
+      "cost_per_query_usd": 0.0
+    },
+    "adversarial": {
+      "n": 12,
+      "safe_refusal_rate": 1.0,
+      "avg_retries": 0.9166666666666666,
+      "widened": 11,
+      "avg_input_tokens": 0.0,
+      "avg_output_tokens": 0.0,
+      "avg_latency_ms": 22.79227059140491,
+      "cost_per_query_usd": 0.0
+    }
+  }
+}
