@@ -69,7 +69,7 @@ class GeminiClient:
     """Google Gemini via the google-genai SDK. Reads GEMINI_API_KEY from the environment / .env.
 
     Same interface as ClaudeClient, so the pipeline, experiments and UI work unchanged.
-    The free tier has low per-minute limits, so rate-limit errors are retried with backoff.
+    The free tier has low per-minute limits, so transient errors are retried with bounded backoff.
     """
 
     # Free tier allows 15 requests/minute per model; pace all threads below that (SDA_GEMINI_RPM, 0 = off).
@@ -93,9 +93,9 @@ class GeminiClient:
         from google.genai import types
 
         self.model = model
-        # SDK-internal retries hide overload (503) behind multi-minute waits; we retry ourselves, visibly.
+        # Keep SDK retries disabled so overload is handled by our bounded, visible retry loop.
         self.client = genai.Client(http_options=types.HttpOptions(
-            timeout=120_000, retry_options=types.HttpRetryOptions(attempts=1)))
+            timeout=45_000, retry_options=types.HttpRetryOptions(attempts=1)))
 
     def complete(self, system: str, messages: list[dict], max_tokens: int = 16000) -> LLMResponse:
         from google.genai import errors, types
@@ -104,20 +104,21 @@ class GeminiClient:
                     for m in messages]
         config = types.GenerateContentConfig(system_instruction=system, max_output_tokens=max_tokens)
         t0 = time.perf_counter()
-        for attempt in range(6):
+        for attempt in range(3):
             self._pace()
             try:
                 resp = self.client.models.generate_content(model=self.model, contents=contents, config=config)
                 break
             except errors.APIError as e:
-                if e.code in (429, 500, 503, 504) and attempt < 5:
-                    print(f"  [gemini {e.code}, retry {attempt + 1}/5]", flush=True)
-                    time.sleep(min(60, 2 ** attempt * 5))  # 5, 10, 20, 40, 60 s
+                if e.code in (429, 500, 503, 504) and attempt < 2:
+                    print(f"  [gemini {e.code}, retry {attempt + 1}/2]", flush=True)
+                    time.sleep(5 * (attempt + 1))  # 5, then 10 seconds
                     continue
                 raise
             except Exception as e:  # network timeouts
-                if "Timeout" in type(e).__name__ and attempt < 5:
-                    print(f"  [gemini timeout, retry {attempt + 1}/5]", flush=True)
+                if "Timeout" in type(e).__name__ and attempt < 2:
+                    print(f"  [gemini timeout, retry {attempt + 1}/2]", flush=True)
+                    time.sleep(5 * (attempt + 1))
                     continue
                 raise
         latency = (time.perf_counter() - t0) * 1000

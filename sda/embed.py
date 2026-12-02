@@ -25,7 +25,8 @@ class Embedder:
 
         self.model_name = model_name or settings.embed_model
         self.model = TextEmbedding(self.model_name)
-        self.cache_path = Path(settings.cache_dir) / f"emb_{re.sub(r'\W', '_', self.model_name)}.npz"
+        safe_model_name = re.sub(r"\W", "_", self.model_name)
+        self.cache_path = Path(settings.cache_dir) / f"emb_{safe_model_name}.npz"
         self._cache: dict[str, np.ndarray] = {}
         if self.cache_path.exists():
             with np.load(self.cache_path) as z:

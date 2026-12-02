@@ -110,12 +110,22 @@ for q, trace in st.session_state.history:
 if q := st.chat_input("e.g. Which 5 products had the highest revenue last month?"):
     with st.chat_message("user"):
         st.write(q)
-    with st.chat_message("assistant"), st.spinner("Thinking..."):
+    with st.chat_message("assistant"):
         hist = [{"question": hq, "sql": t["sql"]} for hq, t in st.session_state.history if t.get("sql")]
         previous = st.session_state.history[-1] if st.session_state.history else None
         asked = with_clarification(q, previous)
-        trace = pipeline().answer(asked, history=hist)
-        render(trace)
+        try:
+            with st.status("Preparing database and retrieval model…", expanded=True) as progress:
+                pipe = pipeline()
+                progress.update(label="Sending question to the language model…")
+                trace = pipe.answer(asked, history=hist)
+                progress.update(label="Finished processing question", state="complete", expanded=False)
+            render(trace)
+        except Exception as exc:
+            st.error(f"The assistant could not complete this request: {exc}")
+            st.caption("For details, check the terminal running `make app`.")
+            st.exception(exc)
+            st.stop()
     st.session_state.history.append((asked, trace))
     if study and participant and task:
         log_event({"type": "turn", "participant": participant, "task_id": task["task_id"], "question": q,
