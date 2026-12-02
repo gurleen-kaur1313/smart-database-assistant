@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 import psycopg2
 
 SAMPLE_TYPES = ("text", "character varying", "varchar", "char", "boolean")
+MAX_INDEXED_VALUES = 200
 
 
 @dataclass
@@ -25,8 +26,9 @@ class Column:
     type: str
     nullable: bool = True
     comment: str | None = None
-    samples: list[str] = field(default_factory=list)
+    samples: list[str] = field(default_factory=list)   # shown in the prompt (categorical columns, <= 25 values)
     is_pk: bool = False
+    values: list[str] = field(default_factory=list)    # value index for retrieval (<= 200 distinct text values)
 
 
 @dataclass
@@ -74,9 +76,12 @@ class Schema:
 
 
 # ---------------------------------------------------------------- introspection
-def introspect(db, schema_name: str = "public", with_samples: bool = True) -> Schema:
+def introspect(db, schema_name: str | None = None, with_samples: bool = True) -> Schema:
     if db.dialect == "sqlite":
-        return _introspect_sqlite(db.connect())
+        return _introspect_sqlite(db.connect(), with_samples)
+    if schema_name is None:
+        from sda.config import settings
+        schema_name = settings.db_schema
     return _introspect_postgres(db.connect(), schema_name, with_samples)
 
 
@@ -128,17 +133,19 @@ def _introspect_postgres(conn, schema_name: str, with_samples: bool) -> Schema:
                     if c.type in SAMPLE_TYPES and not c.is_pk:
                         cur.execute(f'SELECT COUNT(DISTINCT "{c.name}") FROM "{t.name}"')
                         n = cur.fetchone()[0]
-                        if 0 < n <= 25:  # categorical column: values are useful for value linking
+                        if 0 < n <= MAX_INDEXED_VALUES:
                             cur.execute(f'SELECT DISTINCT "{c.name}" FROM "{t.name}" '
-                                        f'WHERE "{c.name}" IS NOT NULL ORDER BY 1 LIMIT 25')
-                            c.samples = [str(r[0]) for r in cur.fetchall()]
+                                        f'WHERE "{c.name}" IS NOT NULL ORDER BY 1 LIMIT {MAX_INDEXED_VALUES}')
+                            c.values = [str(r[0]) for r in cur.fetchall()]
+                            if n <= 25:  # categorical column: values are useful for value linking
+                                c.samples = c.values[:25]
     finally:
         conn.rollback()
         cur.close()
     return Schema(tables)
 
 
-def _introspect_sqlite(conn: sqlite3.Connection) -> Schema:
+def _introspect_sqlite(conn: sqlite3.Connection, with_samples: bool = True) -> Schema:
     tables: dict[str, Table] = {}
     names = [r[0] for r in conn.execute(
         "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")]
@@ -158,6 +165,23 @@ def _introspect_sqlite(conn: sqlite3.Connection) -> Schema:
     for t in tables.values():
         for fk in t.foreign_keys:
             fk.ref_table = lower.get(fk.ref_table.lower(), fk.ref_table)
+    if with_samples:
+        for t in tables.values():
+            for c in t.columns:
+                numeric = ("int", "real", "float", "double", "numeric", "decimal", "number", "date", "time", "bool")
+                if c.is_pk or any(k in c.type for k in numeric):
+                    continue  # only text-like (or untyped) columns; non-string values are dropped below
+                try:
+                    vals = [r[0] for r in conn.execute(
+                        f'SELECT DISTINCT "{c.name}" FROM "{t.name}" WHERE "{c.name}" IS NOT NULL '
+                        f'LIMIT {MAX_INDEXED_VALUES + 1}')]
+                except sqlite3.Error:
+                    continue
+                vals = [str(v) for v in vals if isinstance(v, str)]
+                if 0 < len(vals) <= MAX_INDEXED_VALUES:
+                    c.values = sorted(vals)
+                    if len(vals) <= 25 and all(len(v) <= 60 for v in vals):
+                        c.samples = c.values
     return Schema(tables)
 
 

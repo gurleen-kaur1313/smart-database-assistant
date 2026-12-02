@@ -1,0 +1,16 @@
+{
+  "name": "hybrid-k6-steiner_w-nocol-gloss-val-name",
+  "config": {
+    "method": "hybrid",
+    "k": 6,
+    "expansion": "steiner_w",
+    "column_docs": false,
+    "use_comments": true,
+    "max_hops": 4,
+    "glossary": true,
+    "value_links": true,
+    "name_match": true
+  },
+  "selected_on": "dev",
+  "rule": "max mean JoinRecall over 235-padded and 235-enterprise, tie -> fewer tokens"
+}

@@ -90,8 +90,9 @@ def validate_sql(sql: str, schema: Schema | None, dialect: str = "postgres") -> 
     if unknown:
         return ValidationResult(False, "unknown_table",
                                 f"Table(s) {', '.join(unknown)} do not exist. Use only tables from the schema.")
+    checked = _sqlite_double_quoted_strings(tree.copy(), schema) if dialect == "sqlite" else tree.copy()
     try:
-        qualify(tree.copy(), schema=_mapping(schema), dialect=dialect, validate_qualify_columns=True,
+        qualify(checked, schema=_mapping(schema), dialect=dialect, validate_qualify_columns=True,
                 identify=False, quote_identifiers=False)
     except OptimizeError as e:
         msg = str(e)
@@ -100,6 +101,20 @@ def validate_sql(sql: str, schema: Schema | None, dialect: str = "postgres") -> 
     except Exception:  # qualify is best-effort; never block a query because the checker itself failed
         pass
     return ValidationResult(True)
+
+
+def _sqlite_double_quoted_strings(tree: exp.Expression, schema: Schema) -> exp.Expression:
+    """SQLite treats "text" as a string literal when no column of that name exists (legacy behaviour that
+    Spider's gold SQL and LLMs both use). Mirror that before column resolution, so `name = "Book"` is not
+    reported as a hallucinated column. Qualified names (T1."x") and real column names are left alone."""
+    columns = {c.name.lower() for t in schema.tables.values() for c in t.columns}
+    aliases = {a.alias.lower() for a in tree.find_all(exp.Alias) if a.alias}
+    for col in list(tree.find_all(exp.Column)):
+        ident = col.this
+        if (isinstance(ident, exp.Identifier) and ident.quoted and not col.table
+                and ident.name.lower() not in columns and ident.name.lower() not in aliases):
+            col.replace(exp.Literal.string(ident.name))
+    return tree
 
 
 _MAP_CACHE: dict[int, dict] = {}

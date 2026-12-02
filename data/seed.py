@@ -276,12 +276,23 @@ INSERT_ORDER = ["categories", "suppliers", "products", "product_suppliers", "cus
                 "shipments", "returns"]
 
 
-def main() -> None:
+def schema_sql(schema: str) -> str:
+    """schema.sql targets `public`. For any other schema only that schema is dropped and recreated."""
+    sql = (Path(__file__).parent / "schema.sql").read_text()
+    if schema == "public":
+        return sql
+    sql = sql.replace("DROP SCHEMA IF EXISTS public CASCADE;", f'DROP SCHEMA IF EXISTS "{schema}" CASCADE;')
+    sql = sql.replace("CREATE SCHEMA public;", f'CREATE SCHEMA "{schema}";\nSET search_path TO "{schema}";')
+    return sql
+
+
+def main(database_url: str | None = None, schema: str | None = None) -> None:
     rng = random.Random(SEED)
     data = generate(rng)
-    conn = psycopg2.connect(settings.database_url)
+    schema = schema or settings.db_schema
+    conn = psycopg2.connect(database_url or settings.database_url)
     with conn, conn.cursor() as cur:
-        cur.execute((Path(__file__).parent / "schema.sql").read_text())
+        cur.execute(schema_sql(schema))
         for table in INSERT_ORDER:
             rows = data[table]
             execute_values(cur, f"INSERT INTO {table} VALUES %s", rows, page_size=2000)
@@ -289,7 +300,7 @@ def main() -> None:
         # keep SERIAL sequences in sync with the explicit ids we inserted
         cur.execute("""
             SELECT table_name, column_name FROM information_schema.columns
-            WHERE table_schema='public' AND column_default LIKE 'nextval%'""")
+            WHERE table_schema=%s AND column_default LIKE 'nextval%%'""", (schema,))
         for t, c in cur.fetchall():
             cur.execute(f"SELECT setval(pg_get_serial_sequence('{t}','{c}'), (SELECT MAX({c}) FROM {t}))")
         cur.execute("ANALYZE")

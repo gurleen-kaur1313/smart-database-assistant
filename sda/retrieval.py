@@ -6,6 +6,7 @@ the FK graph (sda.graph) --> sub-schema rendered as DDL for the prompt.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -25,11 +26,14 @@ class RetrievalConfig:
     use_comments: bool = True     # include table/column comments in documents
     max_hops: int = 4
     glossary: bool = True         # add tables implied by business terms (sda.glossary) as anchors
+    value_links: bool = False     # add tables whose (distinctive) stored values appear in the question
+    name_match: bool = False      # add tables whose name is written out in the question ("purchase orders")
 
     @property
     def name(self) -> str:
         return f"{self.method}-k{self.k}-{self.expansion}" + ("" if self.column_docs else "-nocol") + \
-            ("" if self.use_comments else "-nocomment") + ("-gloss" if self.glossary else "")
+            ("" if self.use_comments else "-nocomment") + ("-gloss" if self.glossary else "") + \
+            ("-val" if self.value_links else "") + ("-name" if self.name_match else "")
 
 
 @dataclass
@@ -61,10 +65,63 @@ class SchemaRetriever:
         merged = [table_docs[i] + " " + " ".join(d for d, o in zip(col_docs, self.col_owner) if o == i)
                   for i in range(len(self.names))]
         self.bm25 = BM25(merged)
+        self._build_value_index()
+        self._build_name_index()
         if embedder is not None:
             self.table_vecs = embedder.embed_documents(table_docs)
             self.col_vecs = embedder.embed_documents(col_docs)
             embedder.save()
+
+    # ---------------------------------------------------------------- value / name linking
+    def _build_value_index(self) -> None:
+        """value (lower-case) -> tables storing it. Values found in 3+ tables ("active", "pending")
+        say nothing about which table is meant and are dropped, as are short and numeric values."""
+        index: dict[str, set[str]] = {}
+        for t in self.schema.tables.values():
+            for c in t.columns:
+                for v in c.values:
+                    v = v.strip().lower()
+                    if len(v) >= 4 and not re.fullmatch(r"[\d\W_]+", v) and len(v) <= 40:
+                        index.setdefault(v, set()).add(t.name)
+        self.value_index = {v: ts for v, ts in index.items() if len(ts) <= 2}
+
+    def value_tables(self, question: str, limit: int = 2) -> list[str]:
+        q = question.lower()
+        hits = []
+        for v, ts in self.value_index.items():
+            if v in q and re.search(rf"(?<!\w){re.escape(v)}(?!\w)", q):
+                hits.append((len(v), sorted(ts)))
+        out: list[str] = []
+        for _, ts in sorted(hits, reverse=True):  # longest values first
+            for t in ts:
+                if t not in out:
+                    out.append(t)
+        return out[:limit]
+
+    def _build_name_index(self) -> None:
+        self.name_forms: list[tuple[str, str]] = []
+        for n in self.names:
+            h = re.sub(r"[_\W]+", " ", n).strip().lower()
+            forms = {h, h[:-1] if h.endswith("s") and not h.endswith("ss") else h + "s"}
+            if h.endswith("ies"):
+                forms.add(h[:-3] + "y")
+            self.name_forms += [(f, n) for f in forms if len(f) >= 4]
+
+    def name_tables(self, question: str, limit: int = 3) -> list[str]:
+        """Tables written out in the question. A match inside a longer match is ignored, so
+        "purchase orders" links purchase_orders but not orders."""
+        q = question.lower()
+        spans = []
+        for form, table in self.name_forms:
+            for m in re.finditer(rf"(?<!\w){re.escape(form)}(?!\w)", q):
+                spans.append((m.start(), m.end(), table))
+        keep = [s for s in spans if not any(o[0] <= s[0] and s[1] <= o[1] and (o[1] - o[0]) > (s[1] - s[0])
+                                            for o in spans)]
+        out: list[str] = []
+        for _, _, t in sorted(keep):
+            if t not in out:
+                out.append(t)
+        return out[:limit]
 
     # ---------------------------------------------------------------- scoring
     def dense_scores(self, question: str, column_docs: bool = True) -> np.ndarray:
@@ -109,6 +166,10 @@ class SchemaRetriever:
         anchors = [self.names[i] for i in order[: cfg.k]]
         if cfg.glossary:
             anchors += [t for t in concept_tables(question, set(self.names)) if t not in anchors]
+        if cfg.name_match:
+            anchors += [t for t in self.name_tables(question) if t not in anchors]
+        if cfg.value_links:
+            anchors += [t for t in self.value_tables(question) if t not in anchors]
         scores = {self.names[i]: float(s[i]) for i in order[: max(cfg.k, 10)]}
         paths: list[list[str]] = []
         if cfg.expansion == "steiner":

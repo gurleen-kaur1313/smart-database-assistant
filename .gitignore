@@ -1,4 +1,4 @@
-.venv/
+.venv
 __pycache__/
 *.pyc
 .env
@@ -7,3 +7,4 @@ __pycache__/
 data/spider/
 results_retrieval.log
 .DS_Store
+results/user_study/log.jsonl

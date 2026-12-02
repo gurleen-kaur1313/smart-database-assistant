@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import sys
 
-from sda.service import build_pipeline
+from sda.service import build_pipeline, with_clarification
 
 
 def show(trace: dict) -> None:
@@ -23,6 +23,8 @@ def show(trace: dict) -> None:
             print(f"... {trace['row_count']} rows")
         if trace.get("summary"):
             print("\n" + trace["summary"])
+    elif trace["status"] == "clarify":
+        print("\n? " + str(trace.get("message", "")))
     else:
         print("\n" + str(trace.get("message", "")))
 
@@ -33,6 +35,7 @@ def main() -> None:
         show(pipe.answer(" ".join(sys.argv[1:])))
         return
     history: list[dict] = []
+    last: tuple[str, dict] | None = None
     while True:
         try:
             q = input("\nAsk> ").strip()
@@ -40,8 +43,10 @@ def main() -> None:
             break
         if not q:
             continue
+        q = with_clarification(q, last)
         trace = pipe.answer(q, history=history)
         show(trace)
+        last = (q, trace)
         if trace.get("sql"):
             history.append({"question": q, "sql": trace["sql"]})
 

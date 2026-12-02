@@ -1,0 +1,59 @@
+medium pred: SELECT avg(1) ,  max(1) ,  CONTENTS FROM boxes GROUP BY CONTENTS
+medium gold: SELECT avg(value) ,  max(value) ,  CONTENTS FROM boxes GROUP BY CONTENTS
+
+medium pred: SELECT CONTENTS FROM boxes ORDER BY 1 DESC LIMIT 1
+medium gold: SELECT CONTENTS FROM boxes ORDER BY value DESC LIMIT 1
+
+hard pred: SELECT DISTINCT CONTENTS FROM boxes WHERE 1  >  (SELECT avg(1) FROM boxes)
+hard gold: SELECT DISTINCT CONTENTS FROM boxes WHERE value  >  (SELECT avg(value) FROM boxes)
+
+medium pred: SELECT warehouse ,  avg(1) FROM boxes GROUP BY warehouse HAVING avg(1)  >  150
+medium gold: SELECT warehouse ,  avg(value) FROM boxes GROUP BY warehouse HAVING avg(value)  >  150
+
+medium pred: SELECT sum(T1.1) FROM boxes AS T1 JOIN Warehouses AS T2 ON T1.warehouse  =  T2.code WHERE T2.location != 'Chicago'
+medium gold: SELECT sum(T1.value) FROM boxes AS T1 JOIN Warehouses AS T2 ON T1.warehouse  =  T2.code WHERE T2.location != 'Chicago'
+
+medium pred: SELECT sum(T1.1) FROM boxes AS T1 JOIN Warehouses AS T2 ON T1.warehouse  =  T2.code WHERE T2.location != 'Chicago'
+medium gold: SELECT sum(T1.value) FROM boxes AS T1 JOIN Warehouses AS T2 ON T1.warehouse  =  T2.code WHERE T2.location != 'Chicago'
+
+                     easy                 medium               hard                 extra                all                 
+count                65                   120                  65                   50                   300                 
+=====================   EXECUTION ACCURACY     =====================
+execution            1.000                0.958                0.985                1.000                0.980               
+
+====================== EXACT MATCHING ACCURACY =====================
+exact match          1.000                0.958                0.985                1.000                0.980               
+
+---------------------PARTIAL MATCHING ACCURACY----------------------
+select               1.000                1.000                1.000                1.000                1.000               
+select(no AGG)       1.000                1.000                1.000                1.000                1.000               
+where                1.000                1.000                1.000                1.000                1.000               
+where(no OP)         1.000                1.000                1.000                1.000                1.000               
+group(no Having)     1.000                1.000                1.000                1.000                1.000               
+group                1.000                1.000                1.000                1.000                1.000               
+order                1.000                1.000                1.000                1.000                1.000               
+and/or               1.000                1.000                1.000                1.000                1.000               
+IUEN                 0.000                0.000                1.000                1.000                1.000               
+keywords             1.000                1.000                1.000                1.000                1.000               
+---------------------- PARTIAL MATCHING RECALL ----------------------
+select               1.000                0.958                0.985                1.000                0.980               
+select(no AGG)       1.000                0.958                0.985                1.000                0.980               
+where                1.000                0.944                0.971                1.000                0.975               
+where(no OP)         1.000                0.944                0.971                1.000                0.975               
+group(no Having)     1.000                0.955                1.000                1.000                0.979               
+group                1.000                0.955                1.000                1.000                0.979               
+order                1.000                0.960                1.000                1.000                0.987               
+and/or               1.000                1.000                1.000                1.000                1.000               
+IUEN                 0.000                0.000                1.000                1.000                1.000               
+keywords             1.000                0.949                0.984                1.000                0.975               
+---------------------- PARTIAL MATCHING F1 --------------------------
+select               1.000                0.979                0.992                1.000                0.990               
+select(no AGG)       1.000                0.979                0.992                1.000                0.990               
+where                1.000                0.971                0.986                1.000                0.987               
+where(no OP)         1.000                0.971                0.986                1.000                0.987               
+group(no Having)     1.000                0.977                1.000                1.000                0.989               
+group                1.000                0.977                1.000                1.000                0.989               
+order                1.000                0.980                1.000                1.000                0.993               
+and/or               1.000                1.000                1.000                1.000                1.000               
+IUEN                 1.000                1.000                1.000                1.000                1.000               
+keywords             1.000                0.974                0.992                1.000                0.988               

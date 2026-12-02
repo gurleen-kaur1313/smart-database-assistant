@@ -1,0 +1,67 @@
+{
+  "run": "spider-test300__final__oracle__r1",
+  "split": "test",
+  "config": "final",
+  "model": "oracle",
+  "repeat": 1,
+  "databases": 40,
+  "sample_seed": 0,
+  "metrics": {
+    "overall": {
+      "n": 300,
+      "official_ex": 1.0,
+      "relaxed_ex": 1.0,
+      "valid_sql_rate": 1.0,
+      "join_recall_first_context": 1.0,
+      "avg_input_tokens": 0.0,
+      "llm_calls_per_question": 1.0,
+      "avg_latency_ms": 8.21973359794356
+    },
+    "easy": {
+      "n": 65,
+      "official_ex": 1.0,
+      "relaxed_ex": 1.0,
+      "valid_sql_rate": 1.0,
+      "join_recall_first_context": 1.0,
+      "avg_input_tokens": 0.0,
+      "llm_calls_per_question": 1.0,
+      "avg_latency_ms": 5.931121172705809
+    },
+    "medium": {
+      "n": 120,
+      "official_ex": 1.0,
+      "relaxed_ex": 1.0,
+      "valid_sql_rate": 1.0,
+      "join_recall_first_context": 1.0,
+      "avg_input_tokens": 0.0,
+      "llm_calls_per_question": 1.0,
+      "avg_latency_ms": 7.507334393449128
+    },
+    "hard": {
+      "n": 65,
+      "official_ex": 1.0,
+      "relaxed_ex": 1.0,
+      "valid_sql_rate": 1.0,
+      "join_recall_first_context": 1.0,
+      "avg_input_tokens": 0.0,
+      "llm_calls_per_question": 1.0,
+      "avg_latency_ms": 7.959789026062936
+    },
+    "extra": {
+      "n": 50,
+      "official_ex": 1.0,
+      "relaxed_ex": 1.0,
+      "valid_sql_rate": 1.0,
+      "join_recall_first_context": 1.0,
+      "avg_input_tokens": 0.0,
+      "llm_calls_per_question": 1.0,
+      "avg_latency_ms": 13.242615784984082
+    }
+  },
+  "official_report": "spider-test300__final__oracle__r1.official.txt",
+  "official_script": {
+    "execution_all": 0.98,
+    "exact_match_all": 0.98,
+    "note": "script rewrites \"value\" -> \"1\" in predictions"
+  }
+}

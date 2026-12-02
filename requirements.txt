@@ -7,3 +7,8 @@ python-dotenv>=1.0
 streamlit>=1.40
 pytest>=8.0
 google-genai>=1.0
+# official Spider evaluation (eval/spider/official)
+nltk>=3.9
+sqlparse>=0.5
+tqdm>=4.66
+gdown>=5.2

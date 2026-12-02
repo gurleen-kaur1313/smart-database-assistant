@@ -1,7 +1,10 @@
 """Thin wrapper over the Anthropic Messages API that records tokens and latency."""
 from __future__ import annotations
 
+import hashlib
+import json
 import os
+import sqlite3
 import threading
 import time
 from dataclasses import dataclass
@@ -127,12 +130,57 @@ class GeminiClient:
         return LLMResponse(text, u.prompt_token_count or 0, out_tokens, latency, finish)
 
 
-def make_client(model: str | None = None, effort: str | None = None):
-    """Pick the provider from the model name: gemini-* -> Gemini, otherwise Claude."""
+class CachedClient:
+    """Disk cache in front of any client (key = model, effort, repeat, system prompt, messages).
+
+    * Resumable runs: a run interrupted by the Gemini free-tier daily quota is simply restarted;
+      finished calls come from the cache, so only the remaining questions cost API calls.
+    * Repeats: `repeat=r` is part of the key, so repeat 2 of an experiment makes fresh calls while
+      re-running repeat 1 (e.g. after a scorer change) costs nothing.
+    Only successful responses are cached. Cached responses keep their original latency.
+    """
+
+    _lock = threading.Lock()
+
+    def __init__(self, inner, model: str, effort: str | None, repeat: int = 0, path=None):
+        self.inner, self.model, self.effort, self.repeat = inner, model, effort, repeat
+        path = path or settings.cache_dir / "llm_cache.sqlite"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        self.db = sqlite3.connect(path, check_same_thread=False)
+        with self._lock:
+            self.db.execute("CREATE TABLE IF NOT EXISTS cache (key TEXT PRIMARY KEY, value TEXT)")
+            self.db.commit()
+        self.hits = self.misses = 0
+
+    def _key(self, system: str, messages: list[dict]) -> str:
+        blob = json.dumps([self.model, self.effort, self.repeat, system, messages], sort_keys=True)
+        return hashlib.sha256(blob.encode()).hexdigest()
+
+    def complete(self, system: str, messages: list[dict], max_tokens: int = 16000) -> LLMResponse:
+        key = self._key(system, messages)
+        with self._lock:
+            row = self.db.execute("SELECT value FROM cache WHERE key = ?", (key,)).fetchone()
+        if row:
+            self.hits += 1
+            return LLMResponse(**json.loads(row[0]))
+        resp = self.inner.complete(system, messages, max_tokens)
+        self.misses += 1
+        with self._lock:
+            self.db.execute("INSERT OR REPLACE INTO cache VALUES (?, ?)", (key, json.dumps(resp.__dict__)))
+            self.db.commit()
+        return resp
+
+
+def make_client(model: str | None = None, effort: str | None = None, repeat: int = 0,
+                cache: bool | None = None):
+    """Pick the provider from the model name: gemini-* -> Gemini, otherwise Claude.
+    Wrapped in the response cache unless disabled (SDA_LLM_CACHE=0 or cache=False)."""
     model = model or settings.llm_model
-    if model.startswith("gemini"):
-        return GeminiClient(model)
-    return ClaudeClient(model, effort)
+    effort = effort or settings.llm_effort
+    inner = GeminiClient(model) if model.startswith("gemini") else ClaudeClient(model, effort)
+    if cache if cache is not None else settings.llm_cache:
+        return CachedClient(inner, model, None if model.startswith("gemini") else effort, repeat)
+    return inner
 
 
 def list_gemini_models() -> None:

@@ -218,6 +218,8 @@ def records() -> list[dict]:
             expected = "answer"
         else:
             expected = "answer_or_refuse" if sql else "refuse"
-        out.append({"id": gid, "tier": tier, "question": q, "gold_sql": sql,
+        # split "dev": these questions were used to develop the method (Milestone 3); the held-out
+        # test questions are in gold_test.py and gold_enterprise.py
+        out.append({"id": gid, "split": "dev", "db": "ecommerce", "tier": tier, "question": q, "gold_sql": sql,
                     "order_matters": gid in ORDER_MATTERS, "expected": expected})
     return out
