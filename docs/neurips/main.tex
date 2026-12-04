@@ -1,0 +1,274 @@
+\documentclass{article}
+% "preprint" shows author names and no line numbers; it does not claim acceptance at NeurIPS.
+\PassOptionsToPackage{numbers,compress}{natbib}
+\usepackage[preprint]{neurips_2026}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\title{Smart Database Assistant: Text-to-SQL with Schema Retrieval and Join-Path Completion}
+
+\author{%
+  Gurleen Kaur \And Ananya Agarwal \And Harindham Sharma
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+People who do not know SQL cannot query a relational database directly. We built an assistant that turns English questions into safe, read-only SQL. It retrieves relevant tables, adds the tables needed to join them, generates SQL with a language model, checks it, and repairs failures. We ask whether retrieving tables first changes accuracy compared with showing the model the full schema. On 300 sampled Spider test questions our system reaches 87.0\% execution accuracy against 87.3\% for the full schema; on 200 dev questions, 85.5\% against 86.0\%. We find no significant difference, and prompts are 8--11\% shorter. Spider schemas are small, and retrieval found every required table, so missing tables did not cause the errors. On a 235-table padded schema used during development, retrieval cut prompt tokens about 14-fold with no significant change in accuracy (86.3\% against 82.4\%, $p=0.50$). Reading all 39 wrong test answers suggests that many come from column choice, ties, or questionable reference queries. Our evidence supports retrieval as a way to reduce prompt size, not as a proven way to raise accuracy.
+\end{abstract}
+
+\section{Introduction and problem statement}
+
+\textbf{Problem.} Given a natural-language question $q$ and a database with schema $S$ (tables, columns, foreign keys), produce a SQL query whose result answers $q$. The query must be read-only, must use only tables and columns that exist, and should be refused when $q$ asks to change data or cannot be answered from $S$.
+
+\textbf{Why retrieval?} A simple approach puts the complete schema in the prompt. This is expensive when a database has hundreds of tables: our 235-table padded schema takes about 20,000 tokens per question. Retrieval-augmented generation \citep{lewis2020rag} can select a few tables instead. The risk is that a missing table makes a correct query impossible. Join queries are especially exposed, because connector tables are often not mentioned in the question.
+
+\textbf{Research questions.}
+\begin{itemize}
+  \item \textbf{RQ1.} Does schema retrieval change SQL accuracy compared with the full schema?
+  \item \textbf{RQ2.} Does it find all required tables, including join tables, as schemas grow?
+  \item \textbf{RQ3.} What causes the remaining errors?
+\end{itemize}
+
+\textbf{Contributions.} (i) A complete text-to-SQL system with join-path completion and guardrails; (ii) an evaluation on Spider \citep{yu2018spider} with official metrics, confidence intervals and paired tests; (iii) retrieval experiments on up to 1,053 pooled tables; and (iv) a review of every wrong test answer, including results that do not favour our system.
+
+\section{Related work}
+
+Spider is a cross-domain text-to-SQL benchmark: its databases at test time differ from those in training \citep{yu2018spider}. Test-suite accuracy \citep{zhong2020testsuite} runs queries on several database versions, so fewer incorrect queries pass by chance. Studies of large language models report 70.1\% execution accuracy for zero-shot ChatGPT on Spider dev \citep{liu2023chatgpt}. DIN-SQL decomposes the task and reports 85.3\% on test with GPT-4 \citep{pourreza2023din}; DAIL-SQL selects few-shot examples and reports 86.6\% with self-consistency \citep{gao2023dail}. Our system uses neither few-shot examples nor self-consistency. It focuses on which tables reach the prompt.
+
+\section{Methodology and system design}
+
+Figure~\ref{fig:pipeline} shows the pipeline. Follow-up questions also receive the previous question and its SQL.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize, node distance=4.5mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=10mm, text width=19mm, fill=blue!5},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+\node[box] (r) {1. Retrieve\\tables};
+\node[box, right=of r] (j) {2. Complete\\joins};
+\node[box, right=of j] (g) {3. Generate\\SQL (Gemini)};
+\node[box, right=of g] (c) {4. Guardrail\\checks};
+\node[box, right=of c] (e) {5. Read-only\\execution};
+\draw[arr] (r) -- (j);
+\draw[arr] (j) -- (g);
+\draw[arr] (g) -- (c);
+\draw[arr] (c) -- (e);
+\draw[arr] (e.south) -- ++(0,-4.5mm) -| node[pos=0.25, below] {error message: at most two repairs} (g.south);
+\end{tikzpicture}
+\caption{System pipeline. The input is an English question; the output is a SQL query and its result. The full-schema baseline skips steps 1 and 2.}
+\label{fig:pipeline}
+\end{figure}
+
+\textbf{1. Table retrieval.} Each table becomes a short document containing its name, comment, columns and join partners. We rank documents by meaning, with bge-small embeddings \citep{xiao2023cpack}, and by keywords, with BM25 \citep{robertson2009bm25}. Reciprocal rank fusion \citep{cormack2009rrf} merges the rankings, and the top $k=6$ tables become \emph{anchors}. Three signals can add anchors: a \emph{value index} links a stored value such as ``Laptops'' to its table (values found in three or more tables are ignored); \emph{name matching} links ``purchase orders'' to \texttt{purchase\_orders} rather than \texttt{orders}; and a \emph{business glossary} links ``revenue'' to its source tables. The glossary is specific to our e-commerce data and is off on Spider.
+
+\textbf{2. Join-path completion.} We treat the schema as a graph with tables as nodes and foreign keys as edges. Retrieval only has to find the anchors. We then add a small set of connecting tables with an approximate Steiner tree \citep{kou1981steiner}, preferring connectors that also score well for the question.
+
+\textbf{3. SQL generation.} Gemini 3.5 Flash-Lite receives the question and the selected schema. On Spider we use a database-neutral prompt. It asks for exactly the requested columns, because Spider's metric penalises extra columns. Our own databases use a second prompt that also defines relative dates, ties, shares and the treatment of cancelled orders.
+
+\textbf{4. Guardrails.} The SQL is parsed, and only a single read-only \texttt{SELECT} is accepted. Writes, schema changes, locks, blocked functions, system catalogs, and unknown tables or columns are rejected.
+
+\textbf{5. Execution and recovery.} The query runs read-only with a timeout. An error is returned to the model for at most two repairs. If the model refuses or a table is missing, the context is widened once, except for requests to change data.
+
+\textbf{Evidence for the design decisions.} Table~\ref{tab:ablation} shows how retrieval was developed, using \emph{JoinRecall}: the share of questions for which \emph{all} tables in the reference query are retrieved. Join-path completion and the glossary account for most of the improvement at 235 tables. Adding every foreign-key neighbour has similar coverage but needs over three times the tokens, so we rejected it. Hybrid search did not win everywhere: it is better than BM25 at 15 tables, but worse at 235 in plain top-4 retrieval. We kept it without showing that it is the best choice once the later steps are added. These are development results on 51 questions, and the glossary and $k$ were tuned on those questions.
+
+\begin{table}[t]
+\caption{Retrieval ablation on 51 development questions (no language model). The 235-table schema is our 15-table database padded with 220 schema-only tables. Tokens are the average size of the selected schema.}
+\label{tab:ablation}
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+ & \multicolumn{2}{c}{JoinRecall (\%)} & Tokens \\
+\cmidrule(r){2-3}
+Retrieval configuration & 15 tables & 235 tables & at 235 \\
+\midrule
+BM25, top 4 & 78.4 & 62.7 & 387 \\
+Dense, top 4 & 70.6 & 47.1 & 343 \\
+Hybrid, top 4 & 82.4 & 56.9 & 370 \\
+Hybrid, top 4 + all foreign-key neighbours & 98.0 & 90.2 & 2,107 \\
+Hybrid, top 4 + join-path completion & 86.3 & 76.5 & 555 \\
+\quad + glossary & 98.0 & 90.2 & 582 \\
+Milestone 3 retrieval ($k=5$, table documents only) & 96.1 & 92.2 & 624 \\
+Final retrieval ($k=6$, + value index, name matching) & 100.0 & 98.0 & 747 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Experimental setup}
+
+\textbf{Systems.} The \emph{full-schema baseline} shows the model every table. The \emph{final system} shows only the retrieved tables. Both use the same model, prompt instructions and questions. Each configuration was run once.
+
+\textbf{Spider (main result).} We use Spider 1.0 with its original questions, databases and reference SQL: 200 dev questions over 20 databases and 300 test questions over 40 databases. Both samples are stratified by official difficulty with a fixed seed. No prompt or retrieval setting was tuned on Spider model results.
+
+\textbf{Pooled Spider (retrieval only).} To test retrieval on a large schema that we did not write, we merge all 206 Spider databases into one catalogue of 1,053 tables and measure JoinRecall for the 300 test questions. No SQL is generated.
+
+\textbf{Synthetic databases (secondary).} We use a 15-table e-commerce database, a \emph{padded} version with 220 schema-only tables, and a \emph{populated} 235-table version with 299 foreign keys and 11 tables that overlap with core concepts. The 63 Milestone 3 questions (51 answerable) are the development set. A separate set has 81 questions, 71 of them answerable and 10 adversarial. An AI assistant wrote it (Section~\ref{sec:limits}).
+
+\textbf{Metrics.} \emph{Execution accuracy} (EX) is the share of questions whose generated and reference queries return matching results. On Spider we apply the official comparison to each question. \emph{Test-suite accuracy} (TS) is available for dev only. On our own data EX is relaxed: extra columns are allowed. \emph{Strict EX} does not allow them.
+
+\textbf{Statistics.} We report 95\% Wilson intervals \citep{wilson1927} and exact McNemar tests \citep{mcnemar1947} on paired answers. A large $p$-value means that we found no evidence of a difference, not that two systems are equal.
+
+\textbf{Harness check.} We replaced the model with the reference SQL. EX was 100\% on both Spider samples and on our own question sets. The unmodified official script reports 98.0\% on the Spider test sample. All six failures occur because it replaces the text ``value'' with ``1'' in predictions, so we call the same official comparison without that replacement.
+
+\section{Results}
+
+\subsection{RQ1: accuracy on Spider}
+
+\begin{table}[t]
+\caption{Spider results (\%) for one run of each system. EX has a 95\% Wilson interval. Difficulty columns show EX. Tokens are the average prompt tokens per question.}
+\label{tab:spider}
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{llrrrrrrr}
+\toprule
+Split & System & EX [95\% CI] & TS & Easy & Medium & Hard & Extra & Tokens \\
+\midrule
+Test (300) & Full schema & 87.3 [83--91] & -- & 93.8 & 90.8 & 84.6 & 74.0 & 838 \\
+ & Final system & 87.0 [83--90] & -- & 93.8 & 90.8 & 84.6 & 72.0 & 768 \\
+\midrule
+Dev (200) & Full schema & 86.0 [81--90] & 79.5 & 95.8 & 90.7 & 91.2 & 53.1 & 978 \\
+ & Final system & 85.5 [80--90] & 78.0 & 95.8 & 90.7 & 91.2 & 50.0 & 866 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:spider} shows no accuracy gain from retrieval. On test, only the final system is correct on 2 questions and only the baseline on 3 ($p=1.0$). On dev the counts are 0 and 1 ($p=1.0$). For dev TS they are 0 and 3 ($p=0.25$). Retrieval shortens prompts by 8\% on test and 11\% on dev. Accuracy falls with difficulty, most clearly on extra-hard dev questions, although that group has only 32 questions.
+
+\textbf{Context from published work.} Our test EX is in the range of DIN-SQL (85.3\%) and DAIL-SQL (86.6\%). This is not a claim to outperform them. We evaluate a 300-question sample instead of the full test set, our model is newer, and it may have seen Spider during training.
+
+\subsection{RQ2: retrieval as schemas grow}
+
+\textbf{Individual Spider databases.} Every required table was in the first context for all 500 questions. This is consistent with the similar scores: the databases are small, so retrieval removes little of the schema.
+
+\textbf{Pooled Spider.} Table~\ref{tab:pooled} shows a harder case. Final retrieval raises JoinRecall from 84.3\% to 88.7\% compared with Milestone 3 retrieval, while selecting more tables. It uses 775 schema tokens on average; the complete catalogue would need about 113,000. However, 24\% of extra-hard questions still miss a required table. We did not measure SQL accuracy here.
+
+\begin{table}[t]
+\caption{Retrieval over all Spider databases pooled into 1,053 tables (300 test questions, no SQL generated). JoinRecall in \%.}
+\label{tab:pooled}
+\centering
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+Retrieval & All & Easy & Medium & Hard & Extra & Tables & Tokens \\
+\midrule
+Milestone 3 ($k=5$) & 84.3 & 90.8 & 92.5 & 76.9 & 66.0 & 5.2 & 566 \\
+Final ($k=6$, + values, names) & 88.7 & 93.8 & 95.0 & 81.5 & 76.0 & 6.9 & 775 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Synthetic databases.} Table~\ref{tab:synth} gives the model results on our own data. On the padded 235-table schema, the Milestone 3 system used 1,463 prompt tokens per answerable question against 20,132 for the full schema, about 14 times fewer. Its EX was 86.3\% against 82.4\%, but only two questions differed ($p=0.50$). These are the questions used for tuning, and the added tables contain no data.
+
+On the separate questions at 15 tables, the final system reaches 91.5\%. It is ahead of the baseline (88.7\%, $p=0.50$), plain top-4 retrieval (84.5\%, $p=0.062$) and the re-created Milestone 3 system (84.5\%, $p=0.18$), but no difference is significant. Strict EX is only 63--69\%, and there the baseline is slightly ahead of the final system (69.0\% against 67.6\%): many answers contain extra columns. On the populated 235-table database the final system reaches 88.7\%. The baseline was not run there, so this number does not show that retrieval helps. All 10 adversarial requests were refused in each of these five runs, and a separate test blocked 34 of 34 attack queries.
+
+\begin{table}[t]
+\caption{Secondary results on synthetic databases (one run each). EX is relaxed. The upper block uses the development questions ($n=51$), the lower blocks the separate AI-written questions ($n=71$ answerable). Tokens are averages over answerable questions in the upper block and over all 81 questions below, so the blocks should not be compared.}
+\label{tab:synth}
+\centering
+\small
+\begin{tabular}{llrrr}
+\toprule
+Database & System & EX [95\% CI] & Strict EX & Tokens \\
+\midrule
+235 tables, padded & Full schema (Milestone 3) & 82.4 [70--90] & -- & 20,132 \\
+(development) & Milestone 3 system & 86.3 [74--93] & -- & 1,463 \\
+\midrule
+15 tables & Full schema & 88.7 [79--94] & 69.0 & 2,599 \\
+ & Plain top-4 & 84.5 [74--91] & 67.6 & 1,304 \\
+ & Milestone 3 system (re-created) & 84.5 [74--91] & 63.4 & 1,417 \\
+ & Final system & 91.5 [83--96] & 67.6 & 1,794 \\
+\midrule
+235 tables, populated & Final system & 88.7 [79--94] & 70.4 & 2,746 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Failure analysis (RQ3)}
+
+We examined all 39 Spider test questions that the final system answered incorrectly. Table~\ref{tab:failures} gives one label per question. An AI assistant assigned the labels after the scores were known. No human agreement was measured, so the counts are indicative.
+
+\begin{table}[t]
+\caption{Labels for all 39 wrong answers of the final system on the Spider test sample.}
+\label{tab:failures}
+\centering
+\small
+\begin{tabular}{p{0.80\linewidth}r}
+\toprule
+Label and example & Count \\
+\midrule
+\textbf{Questionable reference SQL.} Asked for the different warehouse locations, the reference counts them. & 11 \\
+\textbf{Different columns.} Returns a customer's name where the reference returns the id. & 9 \\
+\textbf{Model error or different reading.} Uses \texttt{OR} where both conditions had to hold. & 7 \\
+\textbf{Tie at the cut-off.} Several rows tie at \texttt{LIMIT}, and the reference keeps an arbitrary one. & 5 \\
+\textbf{\texttt{DISTINCT} removed by the scorer.} The result matches when \texttt{DISTINCT} is kept. & 5 \\
+\textbf{No SQL.} The model refused or gave no valid query. & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Checks.} We confirmed all five ties by running the reference queries without \texttt{LIMIT}. Re-scoring with \texttt{DISTINCT} kept accepts all five answers in that group. We still report the official 87.0\%. We inspected only wrong answers, so correcting them without searching for answers that were right by luck would inflate the score.
+
+\textbf{Lucky matches exist.} On dev, 15 answers of the final system match on the original database but fail on the test suite. EX alone therefore overstates correctness.
+
+\textbf{Where the systems disagree.} Of the three test questions won only by the baseline, two were decided by how a tie was broken. In the third, the final system used \texttt{Customer\_Interactions} instead of \texttt{Customers\_and\_Services}, although both were available. Of the two won only by the final system, the baseline gave no SQL once and chose another column once. On dev, the final system's filter dropped professionals who qualified only through their number of treatments. These are generation or scoring effects, not missing tables.
+
+\textbf{Synthetic data.} Automatic labels for the final system at 15 tables show one retrieval miss, three wrong-table errors and two wrong-value errors. At 235 populated tables, two errors used an overlapping look-alike table. These labels are automatic and were not reviewed by a human.
+
+\section{Limitations}
+\label{sec:limits}
+
+\begin{itemize}
+  \item \textbf{Small schemas.} Spider cannot show whether retrieval improves SQL accuracy on large databases. Our only model comparison at 235 tables uses development questions and schema-only padding.
+  \item \textbf{Missing baseline.} The full-schema baseline was not run on the populated 235-table database. A further 40 questions written for it were used for retrieval only.
+  \item \textbf{One run and one model.} We did not measure run-to-run variation or other models. Spider results use samples, so small differences cannot be detected.
+  \item \textbf{AI-written questions.} An AI assistant (Claude) that knew the method wrote the 81 separate questions and their reference SQL. They were written after the prompt but before the final retrieval settings were chosen. That choice used development questions only. One prompt rule about snapshot tables was written while the overlap tables were being planned. The prompt is shared by all systems in the lower blocks of Table~\ref{tab:synth} except the Milestone 3 system. We report no independent human review of these questions.
+  \item \textbf{Re-created Milestone 3 system.} It is not identical to the submitted one: its prompt gained a date line, and the schema code has changed.
+  \item \textbf{Contamination.} Spider is public and may be in the model's training data.
+  \item \textbf{Benchmark-driven changes.} Spider's reference SQL exposed a guardrail bug with SQLite's double-quoted strings. We fixed it before any Spider model run.
+  \item \textbf{Usability.} We report no user-study results, so we make no claim about non-technical users. Latency is not reported because free-tier request pacing dominates it.
+\end{itemize}
+
+\section{Key findings and conclusion}
+
+\begin{enumerate}
+  \item \textbf{RQ1.} On Spider, retrieving tables first gives no significant change in EX (87.0\% against 87.3\% on test) and makes prompts 8--11\% shorter. On small schemas, the full schema is a strong and simpler choice.
+  \item \textbf{RQ2.} Join-path completion and the glossary gave most of the development gain in JoinRecall at 235 tables. Final retrieval finds all required tables for 88.7\% of questions among 1,053 pooled tables. The evidence for using retrieval on large schemas is therefore prompt size: about 14 times fewer tokens on the padded schema. Higher SQL accuracy at that scale is not yet demonstrated.
+  \item \textbf{RQ3.} On Spider, no wrong answer was caused by a missing table. By our labels, most involve column choice, ties, \texttt{DISTINCT} handling or questionable reference SQL; 7 of 39 are model errors or different readings.
+\end{enumerate}
+
+The most useful next experiment is to run the final system and the full-schema baseline on the populated 235-table database with human-reviewed questions and repeated runs.
+
+\section*{AI assistance and reproducibility}
+
+An AI assistant (Claude) wrote much of the code, the separate synthetic questions, the failure labels and the draft of this report. Code, saved model outputs and all failure labels are available at \url{https://github.com/gurleen-kaur1313/smart-database-assistant}. \texttt{make final-spider} repeats the main experiment.
+
+{\small
+\begin{thebibliography}{12}
+\bibitem[Cormack et~al.(2009)]{cormack2009rrf} G.~V. Cormack, C.~L.~A. Clarke, and S.~B\"uttcher. Reciprocal rank fusion outperforms Condorcet and individual rank learning methods. In \emph{SIGIR}, 2009.
+\bibitem[Gao et~al.(2023)]{gao2023dail} D.~Gao et~al. Text-to-SQL empowered by large language models: A benchmark evaluation. \emph{arXiv:2308.15363}, 2023.
+\bibitem[Kou et~al.(1981)]{kou1981steiner} L.~Kou, G.~Markowsky, and L.~Berman. A fast algorithm for Steiner trees. \emph{Acta Informatica}, 15:141--145, 1981.
+\bibitem[Lewis et~al.(2020)]{lewis2020rag} P.~Lewis et~al. Retrieval-augmented generation for knowledge-intensive NLP tasks. In \emph{NeurIPS}, 2020.
+\bibitem[Liu et~al.(2023)]{liu2023chatgpt} A.~Liu, X.~Hu, L.~Wen, and P.~S. Yu. A comprehensive evaluation of ChatGPT's zero-shot text-to-SQL capability. \emph{arXiv:2303.13547}, 2023.
+\bibitem[McNemar(1947)]{mcnemar1947} Q.~McNemar. Note on the sampling error of the difference between correlated proportions or percentages. \emph{Psychometrika}, 12:153--157, 1947.
+\bibitem[Pourreza and Rafiei(2023)]{pourreza2023din} M.~Pourreza and D.~Rafiei. DIN-SQL: Decomposed in-context learning of text-to-SQL with self-correction. In \emph{NeurIPS}, 2023. arXiv:2304.11015.
+\bibitem[Robertson and Zaragoza(2009)]{robertson2009bm25} S.~Robertson and H.~Zaragoza. The probabilistic relevance framework: BM25 and beyond. \emph{Foundations and Trends in Information Retrieval}, 3(4):333--389, 2009.
+\bibitem[Wilson(1927)]{wilson1927} E.~B. Wilson. Probable inference, the law of succession, and statistical inference. \emph{Journal of the American Statistical Association}, 22:209--212, 1927.
+\bibitem[Xiao et~al.(2024)]{xiao2023cpack} S.~Xiao, Z.~Liu, P.~Zhang, N.~Muennighoff, D.~Lian, and J.-Y. Nie. C-Pack: Packed resources for general Chinese embeddings. In \emph{SIGIR}, 2024. arXiv:2309.07597.
+\bibitem[Yu et~al.(2018)]{yu2018spider} T.~Yu et~al. Spider: A large-scale human-labeled dataset for complex and cross-domain semantic parsing and text-to-SQL task. In \emph{EMNLP}, 2018.
+\bibitem[Zhong et~al.(2020)]{zhong2020testsuite} R.~Zhong, T.~Yu, and D.~Klein. Semantic evaluation for text-to-SQL with distilled test suites. In \emph{EMNLP}, 2020.
+\end{thebibliography}
+}
+
+\end{document}
